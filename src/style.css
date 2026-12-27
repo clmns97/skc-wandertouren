@@ -9,8 +9,6 @@
   --brand: #3d6fb4;
   --brand-dark: #2d5590;
   --red: #c92a2a;
-  /* Same as ROUTE_COLOR in map.ts */
-  --route: #1f5fbf;
 
   color-scheme: light;
   font-family: 'Figtree Variable', system-ui, sans-serif;
@@ -78,6 +76,8 @@ main {
 }
 
 #panel {
+  /* Keeps hidden labels inside, which would otherwise stretch the whole page */
+  position: relative;
   padding: 1.5rem;
   overflow-y: auto;
 }
@@ -367,7 +367,6 @@ legend {
 
 .thumbnail path {
   fill: none;
-  stroke: var(--route);
   stroke-width: 2.5;
   stroke-linejoin: round;
 }

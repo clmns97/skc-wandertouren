@@ -54,6 +54,7 @@ export function createProfile(
 
   let points: ProfilePoint[] = [];
   let stops: Stop[] = [];
+  let color = '';
   let drawnWidth = 0;
 
   function draw() {
@@ -115,7 +116,7 @@ export function createProfile(
     const linePath = line<ProfilePoint>()
       .x((p) => x(p.km))
       .y((p) => y(p.elevation));
-    const runs = slopeVisible ? slopeRuns(points) : [{ color: 'var(--route)', points }];
+    const runs = slopeVisible ? slopeRuns(points) : [{ color, points }];
     for (const run of runs) {
       svg.append('path').attr('class', 'profile-area').style('fill', run.color).attr('d', areaPath(run.points));
       svg.append('path').attr('class', 'profile-line').style('stroke', run.color).attr('d', linePath(run.points));
@@ -174,6 +175,7 @@ export function createProfile(
     showRoute(route) {
       points = route?.profile ?? [];
       stops = route?.stops ?? [];
+      color = route?.color ?? '';
       draw();
     },
   };

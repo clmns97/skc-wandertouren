@@ -8,6 +8,7 @@ import {
   ScaleControl,
   setWorkerUrl,
   type GeoJSONSource,
+  type ExpressionSpecification,
   type IControl,
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -29,9 +30,6 @@ const TERRAIN_URL = 'https://tiles.mapterhorn.com/tilejson.json';
 const TERRAIN_TILES = 'https://tiles.mapterhorn.com/{z}/{x}/{y}.webp';
 
 const ARROW_COLOR = '#1d2b3d';
-// Too many tours for a colour each: all look the same until one is pointed at
-const ROUTE_COLOR = '#1f5fbf';
-const HOVER_COLOR = '#d9480f';
 const PITCH_3D = 60;
 const MIN_PLACES_ZOOM = 11.5;
 const NOTHING: FeatureCollection = { type: 'FeatureCollection', features: [] };
@@ -273,23 +271,24 @@ function addRouteLayers(map: MapLibreMap) {
   map.addSource('routes', { type: 'geojson', data: NOTHING });
   map.addSource('slope', { type: 'geojson', data: NOTHING });
   const layout = { 'line-join': 'round', 'line-cap': 'round' } as const;
-  const line = (id: string, color: string, width: number) =>
+  const color: ExpressionSpecification = ['get', 'color'];
+  const line = (id: string, color: string | ExpressionSpecification, width: number) =>
     map.addLayer(
       { id, type: 'line', source: 'routes', layout, paint: { 'line-color': color, 'line-width': width } },
       beforeId,
     );
 
   line('route-casing', '#fff', 8);
-  line('route-line', ROUTE_COLOR, 4.5);
+  line('route-line', color, 4.5);
   line('hover-casing', '#fff', 10);
-  line('hover-line', HOVER_COLOR, 6);
+  line('hover-line', color, 6);
   map.addLayer(
     {
       id: 'slope-line',
       type: 'line',
       source: 'slope',
       layout: { ...layout, visibility: 'none' },
-      paint: { 'line-color': ['get', 'color'], 'line-width': 5 },
+      paint: { 'line-color': color, 'line-width': 5 },
     },
     beforeId,
   );
@@ -323,7 +322,7 @@ function toFeatures(routes: Route[]): FeatureCollection {
     features: routes.map((route) => ({
       type: 'Feature',
       geometry: { type: 'MultiLineString', coordinates: route.lines },
-      properties: { routeId: route.id },
+      properties: { routeId: route.id, color: route.color },
     })),
   };
 }
@@ -404,7 +403,7 @@ export function createMap(
     }
     // The other tours step back
     for (const layer of ['route-casing', 'route-line']) {
-      map.setPaintProperty(layer, 'line-opacity', id ? 0.35 : 1);
+      map.setPaintProperty(layer, 'line-opacity', id ? 0.3 : 1);
     }
   };
 
@@ -468,9 +467,9 @@ export function createMap(
       detail = route;
       map.getCanvas().style.cursor = '';
       setHovered(null);
-      if (route.isLoop) endPin.remove();
-      else endPin.setLngLat(route.end).addTo(map);
       // The hut has its own marker
+      if (route.isLoop || route.endsAtHut) endPin.remove();
+      else endPin.setLngLat(route.end).addTo(map);
       if (route.category === 'ab-der-huette') startPin.remove();
       else startPin.setLngLat(route.start).addTo(map);
       draw();

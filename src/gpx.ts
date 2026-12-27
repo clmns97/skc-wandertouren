@@ -58,6 +58,7 @@ export interface Route extends RouteStats {
   description: string;
   difficulty: Difficulty | null;
   category: Category;
+  endsAtHut: boolean;
   stops: Stop[];
   /** Without breaks */
   walkingMinutes: number;
@@ -68,7 +69,11 @@ export interface Route extends RouteStats {
   lines: Position[][];
   gpxUrl: string;
   /** Tells the tour apart on the map and in the list */
+  color: string;
 }
+
+/** The colour depends on the other tours. */
+export type UncolouredRoute = Omit<Route, 'color'>;
 
 /** Start and end closer than this make a loop, and a start this close to the hut begins there */
 const SAME_PLACE_KM = 0.3;
@@ -160,7 +165,7 @@ export function parseRoute(
   gpxUrl: string,
   info: RouteInfo,
   fallbackName: string,
-): Omit<Route, 'color'> {
+): UncolouredRoute {
   const doc = new DOMParser().parseFromString(gpxText, 'text/xml');
   const parserError = doc.querySelector('parsererror');
   if (parserError) throw new Error(`Invalid GPX: ${parserError.textContent}`);
@@ -176,6 +181,7 @@ export function parseRoute(
     timeEstimated: info.geplant || !info.gehzeitMinuten,
     totalMinutes: info.gesamtzeitMinuten ?? null,
     category: distanceKm(stats.start, positionOf(HUT)) < SAME_PLACE_KM ? 'ab-der-huette' : 'mit-anfahrt',
+    endsAtHut: distanceKm(stats.end, positionOf(HUT)) <= SAME_PLACE_KM,
     stops: stopsAlong(lines),
     ...stats,
     lines,

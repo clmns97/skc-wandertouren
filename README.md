@@ -69,6 +69,7 @@ Pages serves. Pushing to `main` alone does not change the site.
 | `src/routes.ts` | Loads the tours in `data/` |
 | `src/gpx.ts` | Turns GPX into a route with stats |
 | `src/geo.ts` | Distances |
+| `src/colors.ts` | Gives tours that run close together different colours |
 | `src/places.ts` | Places, and which of them a tour passes |
 | `src/slope.ts` | Splits a route by steepness |
 | `src/filters.ts`, `src/range.ts` | Filter logic and the double-ended slider |

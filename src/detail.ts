@@ -48,7 +48,7 @@ function stopWaypoint({ place, km }: Stop): HTMLElement {
 function course(route: Route): HTMLElement {
   const fromHut = route.category === 'ab-der-huette';
   const startParking = fromHut ? undefined : parkingNear(route.start);
-  const endParking = route.isLoop ? undefined : parkingNear(route.end);
+  const endParking = route.isLoop || route.endsAtHut ? undefined : parkingNear(route.end);
   // The same marker as on the map
   const startMarker = () => (fromHut ? placeIcon(HUT.typ) : pin('A'));
   return el(
@@ -59,8 +59,8 @@ function course(route: Route): HTMLElement {
     route.isLoop
       ? waypoint(startMarker(), `Zurück ${fromHut ? 'an der Hütte' : 'am Start'}`, route.length)
       : waypoint(
-          pin('B'),
-          'Zielpunkt',
+          route.endsAtHut ? placeIcon(HUT.typ) : pin('B'),
+          route.endsAtHut ? HUT.name : 'Zielpunkt',
           route.length,
           el('p', { className: 'muted' }, 'Rückfahrt nötig'),
           endParking && directions(endParking),

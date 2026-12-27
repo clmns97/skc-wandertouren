@@ -28,6 +28,7 @@ function thumbnail(route: Route): SVGSVGElement {
   svg.setAttribute('aria-hidden', 'true');
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   path.setAttribute('d', route.lines.map((line) => `M${line.map(project).join('L')}`).join(''));
+  path.style.stroke = route.color;
   svg.append(path);
   return svg;
 }
