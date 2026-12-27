@@ -140,5 +140,11 @@
     "schwierigkeit": "",
     "gehzeitMinuten": 218,
     "gesamtzeitMinuten": 301
+  },
+  {
+    "id": "hohneck-huette",
+    "titel": "Vom Hohneck über den Kamm zur Hütte",
+    "beschreibung": "Von Gaschney auf den Hohneck und über Rainkopf, Rothenbachkopf und Schweisel am Kamm entlang bis zur SKC-Hütte.",
+    "schwierigkeit": ""
   }
 ]

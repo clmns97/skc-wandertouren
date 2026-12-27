@@ -62,5 +62,8 @@
   {"typ": "parkplatz", "name": "Parkplatz südwestlich von Mittlach", "lat": 47.98186, "lon": 7.01791},
   {"typ": "parkplatz", "name": "Parkplatz westlich von Mittlach", "lat": 48.00477, "lon": 7.01651},
   {"typ": "gipfel", "name": "Steinmauer", "lat": 47.97523, "lon": 7.1082, "hoehe": 1232},
-  {"typ": "gipfel", "name": "Steinberg", "lat": 47.97653, "lon": 7.11369, "hoehe": 1258}
+  {"typ": "gipfel", "name": "Steinberg", "lat": 47.97653, "lon": 7.11369, "hoehe": 1258},
+  {"typ": "gipfel", "name": "Rothenbachkopf", "lat": 48.00074, "lon": 6.981, "hoehe": 1316},
+  {"typ": "pass", "name": "Col du Wormspel", "lat": 48.03477, "lon": 7.01078, "hoehe": 1280},
+  {"typ": "pass", "name": "Collet du Rainkopf", "lat": 48.01497, "lon": 6.98562, "hoehe": 1192}
 ]
