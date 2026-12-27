@@ -132,5 +132,13 @@
     "titel": "Col d'Oberlauchen",
     "beschreibung": "Über den Eibelwasen zum Col d'Oberlauchen, zurück an den Fermes-Auberges Salzbach und Uff Rain vorbei.",
     "schwierigkeit": ""
+  },
+  {
+    "id": "huette-petit-ballon",
+    "titel": "Von der Hütte zum Petit Ballon",
+    "beschreibung": "Über den Lauchenkopf und den Col du Hilsenfirst zum Petit Ballon, Ende am Parkplatz Kahler Wasen.",
+    "schwierigkeit": "",
+    "gehzeitMinuten": 218,
+    "gesamtzeitMinuten": 301
   }
 ]
