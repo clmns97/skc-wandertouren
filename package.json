@@ -1,0 +1,40 @@
+{
+  "name": "hiking-webapp",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vitest run && vite build",
+    "preview": "vite preview",
+    "check": "tsc",
+    "test": "vitest run",
+    "import": "node scripts/import-tour.ts",
+    "deploy": "sh scripts/deploy.sh"
+  },
+  "devDependencies": {
+    "@types/d3-array": "^3.2.2",
+    "@types/d3-axis": "^3.0.6",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-selection": "^3.0.14",
+    "@types/d3-shape": "^3.2.0",
+    "@types/geojson": "^7946.0.16",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "jsdom": "^29.1.1",
+    "typescript": "^7.1.2",
+    "vite": "^7.2.4",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@tmcw/togeojson": "^7.1.2",
+    "d3-array": "^3.2.5",
+    "d3-axis": "^3.0.1",
+    "d3-scale": "^4.0.3",
+    "d3-selection": "^3.0.1",
+    "d3-shape": "^3.2.1",
+    "maplibre-contour": "^0.2.0",
+    "maplibre-gl": "^6.23.1"
+  }
+}

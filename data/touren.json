@@ -1,0 +1,136 @@
+[
+  {
+    "id": "wanderung-um-schnepfenried",
+    "titel": "Wanderung um Schnepfenried",
+    "beschreibung": "Über Nonselkopf und Lauchenkopf zum Col d'Hahnenbrunnen, zurück an den Fermes-Auberges Salzbach und Uff Rain vorbei.",
+    "schwierigkeit": "",
+    "geplant": true,
+    "gehzeitMinuten": 291
+  },
+  {
+    "id": "petit-ballon",
+    "titel": "Vom Col du Petit Ballon zum Lameysberg",
+    "beschreibung": "Über Kegelritz und Steinberg hinunter zur Ferme-Auberge du Lameysberg, zurück über den Kahlenwasen und den Col du Strohberg.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-1",
+    "titel": "Mittlach über Schweisel und Herrenberg",
+    "beschreibung": "Von Mittlach hinauf zum Schweisel auf 1.271 m und über den Herrenberg zurück.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-2",
+    "titel": "Mittlach über Kolbenfecht und Schweisel",
+    "beschreibung": "Über Kolbenfecht Rain und Herrenberg zum Schweisel und zurück nach Mittlach.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-3",
+    "titel": "Salzbach über Widenbach",
+    "beschreibung": "Über Nonselkopf und Lauchenkopf zu den Fermes-Auberges Salzbach und Uff Rain, zurück über Deybach.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-4",
+    "titel": "Wormsa Classic",
+    "beschreibung": "Durch das Wormsatal am Wasserfall vorbei zum Lac de Fischboedle und zum Lac de Schiessrothried.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-5",
+    "titel": "Eibelwasen, Raedle und Lauchenkopf",
+    "beschreibung": "Über den Eibelwasen hinunter bis auf 769 m, dann zum Col d'Oberlauchen und über Lauchenkopf und Nonselkopf zurück.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-6",
+    "titel": "Hahnenbrunnen über Eibelwasen",
+    "beschreibung": "Über den Col du Platzerwasel zum Col d'Hahnenbrunnen, zurück an den Fermes-Auberges Salzbach und Uff Rain vorbei.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-7",
+    "titel": "Hohneck-Rundtour",
+    "beschreibung": "Von Gaschney über den Col du Schaeferthal und die Martinswand auf den Hohneck, mit 1.363 m der höchste Gipfel unserer Touren.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-8",
+    "titel": "Jungfrauenkopf",
+    "beschreibung": "Über Nonselkopf und Lauchenkopf zum Jungfrauenkopf auf 1.268 m, zurück an der Ferme-Auberge Uff Rain vorbei.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-9",
+    "titel": "Von Mittlach über den Schweisel zur Hütte",
+    "beschreibung": "Von Mittlach über Herrenberg, Schweisel und Lauchenkopf hinauf zur SKC-Hütte.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-10",
+    "titel": "Wormsa über Kerbholz",
+    "beschreibung": "Von Mittlach über Kerbholz zum Lac de Schiessrothried und zum Lac de Fischboedle, zurück durch das Wormsatal.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-11",
+    "titel": "Große Runde über Altenweiher und Rainkopf",
+    "beschreibung": "Unsere längste Tour: hinunter nach Mittlach, am Altenweiher vorbei auf den Rainkopf und über Schweisel und Lauchenkopf zurück.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-12",
+    "titel": "Oberlauchen und Jungfrauenkopf",
+    "beschreibung": "Über Lauchenkopf und Col d'Oberlauchen nach Le Markstein, zurück über Breitfirst und Nonselkopf.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-13",
+    "titel": "Jungfrauenkopf über Steinlebach",
+    "beschreibung": "Über Schnepfenriedkopf und Lauchenkopf zur Auberge du Steinlebach und nach Le Markstein, zurück über den Jungfrauenkopf.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-14",
+    "titel": "Wormsa über Schiessroth",
+    "beschreibung": "Durch das Wormsatal zu den beiden Seen und weiter hinauf zur Ferme-Auberge du Schiessroth.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-15",
+    "titel": "Pfahlrunz-Wasserfall und Schweisel",
+    "beschreibung": "Oberhalb von Mittlach am Wasserfall Pfahlrunz vorbei auf den Schweisel.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-16",
+    "titel": "Steinlebach über Salzbach",
+    "beschreibung": "An den Fermes-Auberges Uff Rain und Salzbach vorbei zur Auberge du Steinlebach, zurück über Breitfirst und den Col du Platzerwasel.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-17",
+    "titel": "Große Runde über Herrenberg und Schweisel",
+    "beschreibung": "Hinunter in das Tal bei Mittlach, über Herrenberg und Schweisel zum Col d'Hahnenbrunnen und über den Lauchenkopf zurück.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-18",
+    "titel": "Altenweiher und Rainkopf",
+    "beschreibung": "Am Altenweiher vorbei auf den Rainkopf, zurück über den Col du Rothenbach.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-19",
+    "titel": "Altenweiher über Kerbholz",
+    "beschreibung": "Von Mittlach über Kerbholz zum Altenweiher und zurück.",
+    "schwierigkeit": ""
+  },
+  {
+    "id": "schnepfenried-20",
+    "titel": "Col d'Oberlauchen",
+    "beschreibung": "Über den Eibelwasen zum Col d'Oberlauchen, zurück an den Fermes-Auberges Salzbach und Uff Rain vorbei.",
+    "schwierigkeit": ""
+  }
+]
