@@ -34,11 +34,24 @@ const ICONS = {
   fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
 };
 
-export function icon(name: keyof typeof ICONS): SVGSVGElement {
+/** A drawing for decoration. `content` is parsed as SVG, so it must not contain foreign text. */
+export function drawing(size: number, content: string): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('class', 'icon');
+  svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
   svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML = ICONS[name];
+  svg.innerHTML = content;
   return svg;
+}
+
+export function icon(name: keyof typeof ICONS): SVGSVGElement {
+  const svg = drawing(24, ICONS[name]);
+  svg.setAttribute('class', 'icon');
+  return svg;
+}
+
+/** A small square that explains a colour. */
+export function swatch(color: string): HTMLElement {
+  const element = el('span', { className: 'swatch' });
+  element.style.background = color;
+  return element;
 }

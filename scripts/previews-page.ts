@@ -1,27 +1,27 @@
 // Runs in the browser that scripts/previews.ts starts
-import { gpx } from '@tmcw/togeojson';
-import type { LineString } from 'geojson';
-import { createPreviewMap } from '../src/map';
-import { PREVIEW_SIZE, previewView } from '../src/preview';
+import { boundsOf, createPreviewMap } from '../src/map';
+import { PREVIEW_PADDING, PREVIEW_SIZE } from '../src/preview';
+import { loadRoutes } from '../src/routes';
 
 /** Drawn at twice the size, because the map shows more detail when zoomed in */
 const ENLARGE = 2;
-const TILE_SIZE = 512;
 
-const container = document.getElementById('map')!;
-container.style.width = container.style.height = `${PREVIEW_SIZE * ENLARGE}px`;
-const map = await createPreviewMap(container);
+const send = (name: string, body: Blob | string) => fetch(`/save-preview/${name}`, { method: 'POST', body });
 
-async function render(gpxText: string): Promise<string> {
-  const track = gpx(new DOMParser().parseFromString(gpxText, 'text/xml'));
-  const lines = track.features.flatMap(({ geometry }) =>
-    geometry?.type === 'MultiLineString' ? geometry.coordinates : [(geometry as LineString).coordinates],
-  );
-  const { center, scale } = previewView(lines);
-  const idle = new Promise((resolve) => map.once('idle', resolve));
-  map.jumpTo({ center, zoom: Math.log2((scale * ENLARGE) / TILE_SIZE) });
-  map.triggerRepaint();
-  await idle;
-  return map.getCanvas().toDataURL('image/webp', 0.8);
+try {
+  const container = document.getElementById('map')!;
+  container.style.width = container.style.height = `${PREVIEW_SIZE * ENLARGE}px`;
+  const map = await createPreviewMap(container);
+  const ids = new URLSearchParams(location.search).getAll('id');
+  for (const route of (await loadRoutes()).flat().filter(({ id }) => ids.includes(id))) {
+    const idle = new Promise((resolve) => map.once('idle', resolve));
+    map.fitBounds(boundsOf([route]), { padding: PREVIEW_PADDING * ENLARGE, animate: false });
+    map.triggerRepaint();
+    await idle;
+    const image = await new Promise<Blob | null>((resolve) => map.getCanvas().toBlob(resolve, 'image/webp', 0.8));
+    await send(route.id, image!);
+  }
+  await send('done', '');
+} catch (error) {
+  await send('done', String(error));
 }
-Object.assign(window, { render });

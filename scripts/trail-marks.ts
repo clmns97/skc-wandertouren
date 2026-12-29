@@ -1,6 +1,6 @@
 /** Finds out which marks on the trees lead along a tour. Used by scripts/way-types.ts. */
 import type { Position } from 'geojson';
-import type { MarkSection } from '../src/trails.ts';
+import type { MarkSection } from '../src/ways.ts';
 
 /** A piece of a tour and the marked trails that run along it */
 export interface MarkedStep {

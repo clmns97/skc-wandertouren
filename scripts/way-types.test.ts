@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import tours from '../data/touren.json';
-import known from '../data/wegtypen.json';
+import known from '../data/wege.json';
 import { matchWays, waySections } from './way-types';
 
 const M = 1 / 111_195; // one metre of latitude in degrees

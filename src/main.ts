@@ -4,7 +4,7 @@ import { renderDetail } from './detail';
 import { el } from './dom';
 import { CATEGORIES, type Category } from './gpx';
 import { createMap, type RouteMap } from './map';
-import { createOverview } from './overview';
+import { createOverview, tourHref } from './overview';
 import { createProfile } from './profile';
 import { loadRoutes } from './routes';
 
@@ -29,7 +29,7 @@ try {
   map = createMap(
     byId('map'),
     (id) => overview.highlight(id),
-    (id) => (location.hash = `#/tour/${encodeURIComponent(id)}`),
+    (id) => (location.hash = tourHref({ id })),
   );
 } catch (error) {
   // Without WebGL the tours and profiles still work

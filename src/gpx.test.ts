@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { filterRoutes, openFilters } from './filters';
 import { parseRoute } from './gpx';
-import { slopeRuns } from './slope';
+import { slopeRuns } from './runs';
 
 const parse = (gpx: string, titel = '') => parseRoute(gpx, '/a.gpx', { id: 'a', titel }, 'Tour 1');
 const track = (segments: string) =>

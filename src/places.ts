@@ -1,5 +1,6 @@
 import type { Position } from 'geojson';
 import places from '../data/orte.json';
+import { formatNumber } from './format';
 import { closestPoint, distanceKm, type LngLat } from './geo';
 
 export const PLACE_TYPES = {
@@ -40,6 +41,9 @@ const PARKING_KM = 0.5;
 
 export const PLACES = places as Place[];
 export const positionOf = ({ lon, lat }: Place): LngLat => [lon, lat];
+/** For example "Gipfel · 1.363 m". */
+export const placeDetails = ({ typ, hoehe }: Place) =>
+  PLACE_TYPES[typ] + (hoehe ? ` · ${formatNumber(hoehe)} m` : '');
 export const HUT = PLACES.find(({ typ }) => typ === 'skc-huette')!;
 
 /** Places along a tour. Leaves out the club's hut and car parks, which matter only at the start and end. */

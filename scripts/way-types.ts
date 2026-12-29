@@ -1,29 +1,28 @@
 /**
- * Looks up where each tour runs on paths, tracks and roads (data/wegtypen.json) and
- * which marks on the trees lead along it (data/wegzeichen.json). Also saves all marked
- * trails around the tours for the map (data/wanderwege.json).
+ * Looks up where each tour runs on paths, tracks and roads and which marks on the
+ * trees lead along it (data/wege.json). Also saves all marked trails around the tours
+ * for the map (data/wanderwege.json).
  *
  * Part of npm run enrich, which does nothing if all tours are done. Otherwise it looks
  * up all of them again with a single request. `node scripts/way-types.ts --all` always does.
  *
- * The ways come from OpenStreetMap through the public Overpass API. If its server is
- * down, set OVERPASS_URL to another one from
- * https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances
+ * The ways come from OpenStreetMap through the public Overpass API.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Position } from 'geojson';
 import { distanceKm } from '../src/geo.ts';
-import type { WaySection, WayType } from '../src/ways.ts';
+import type { TourWays, WaySection, WayType } from '../src/ways.ts';
 import { parseMark } from '../src/marks.ts';
-import { formatSections, readTracks } from './import-tour.ts';
-import { joinWays, markSections, type MarkedStep, type Trail } from './trail-marks.ts';
+import { formatWays, readTracks } from './import-tour.ts';
+import { joinWays, markSections, type Trail } from './trail-marks.ts';
 
-const OVERPASS_URL = process.env.OVERPASS_URL ?? 'https://overpass-api.de/api/interpreter';
-const TYPES_FILE = 'data/wegtypen.json';
-const MARKS_FILE = 'data/wegzeichen.json';
+/** Free servers with the same data. One of them is often down or busy. */
+const OVERPASS_SERVERS = ['overpass-api.de', 'overpass.private.coffee', 'overpass.kumi.systems'];
+const ROUNDS = 3;
+const PAUSE_MS = 5000;
+const WAYS_FILE = 'data/wege.json';
 const TRAILS_FILE = 'data/wanderwege.json';
-const ATTEMPTS = 4;
 /** Around each tour, in degrees. About one kilometre, so that the map also shows the trails nearby. */
 const MARGIN = 0.012;
 
@@ -210,22 +209,24 @@ async function fetchWays(tours: Position[][][]): Promise<Way[]> {
 }
 
 async function askOverpass(query: string): Promise<(OsmWay | OsmRoute)[]> {
-  for (let attempt = 1; ; attempt++) {
-    const response = await fetch(OVERPASS_URL, {
-      method: 'POST',
-      headers: { 'User-Agent': 'hiking-map-script' },
-      body: new URLSearchParams({ data: query }),
-    }).catch(() => null); // no connection
-    if (response?.ok) {
+  for (const server of Array(ROUNDS).fill(OVERPASS_SERVERS).flat()) {
+    try {
+      const response = await fetch(`https://${server}/api/interpreter`, {
+        method: 'POST',
+        headers: { 'User-Agent': 'hiking-map-script' },
+        body: new URLSearchParams({ data: query }),
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const { elements, remark } = (await response.json()) as { elements: (OsmWay | OsmRoute)[]; remark?: string };
       // Overpass reports a query that ran out of time as a success with half the data
-      if (remark) throw new Error(`Overpass: ${remark}`);
+      if (remark) throw new Error(remark);
       return elements;
+    } catch (error) {
+      console.warn(`${server} did not answer: ${(error as Error).message}`);
+      await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
     }
-    if (attempt === ATTEMPTS) throw new Error(`Overpass did not answer (${response?.status ?? 'no connection'}). Try again later.`);
-    // The server limits how much one can ask for at a time
-    await new Promise((resolve) => setTimeout(resolve, attempt * 10_000));
   }
+  throw new Error('No server answered. Try again later.');
 }
 
 /** The marked trails as GeoJSON, with one line per feature. */
@@ -243,8 +244,8 @@ function formatTrails(ways: Way[]): string {
 
 async function main(all: boolean) {
   const tours: { id: string }[] = JSON.parse(readFileSync('data/touren.json', 'utf8'));
-  const [types, marks] = [TYPES_FILE, MARKS_FILE].map((file) => JSON.parse(readFileSync(file, 'utf8')));
-  if (!all && tours.every(({ id }) => types[id] && marks[id])) return;
+  const known: Record<string, TourWays> = JSON.parse(readFileSync(WAYS_FILE, 'utf8'));
+  if (!all && tours.every(({ id }) => known[id])) return;
 
   const tracks = tours.map(({ id }) =>
     readTracks(readFileSync(`data/${id}.gpx`, 'utf8')).flatMap(({ segments }) =>
@@ -253,13 +254,12 @@ async function main(all: boolean) {
   );
   console.log('Looking up ways and marked trails in OpenStreetMap …');
   const ways = await fetchWays(tracks);
-  const matched = tours.map(({ id }, i) => [id, matchWays(tracks[i]!, ways)] as const);
-  const toMarked = ({ km, way }: Step): MarkedStep => ({ km, trails: way?.trails ?? [] });
-  writeFileSync(TYPES_FILE, formatSections(Object.fromEntries(matched.map(([id, steps]) => [id, waySections(steps)]))));
-  writeFileSync(
-    MARKS_FILE,
-    formatSections(Object.fromEntries(matched.map(([id, steps]) => [id, markSections(steps.map(toMarked))]))),
-  );
+  const found = tours.map(({ id }, i): [string, TourWays] => {
+    const steps = matchWays(tracks[i]!, ways);
+    const marked = steps.map(({ km, way }) => ({ km, trails: way?.trails ?? [] }));
+    return [id, { typen: waySections(steps), zeichen: markSections(marked) }];
+  });
+  writeFileSync(WAYS_FILE, formatWays(Object.fromEntries(found)));
   writeFileSync(TRAILS_FILE, formatTrails(ways));
   console.log(`Done for ${tours.length} tours`);
 }

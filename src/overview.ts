@@ -1,33 +1,26 @@
-import { el, icon } from './dom';
+import { drawing, el, icon } from './dom';
 import { ELEVATION_STEP, filterRoutes, LENGTH_STEP, openFilters } from './filters';
 import { formatDecimal, formatDuration, formatNumber } from './format';
 import { CATEGORIES, type Category, type Route } from './gpx';
-import { PREVIEW_SIZE, previewView } from './preview';
+import { PREVIEW_SIZE, previewProjection } from './preview';
 import { rangeFilter } from './range';
 
 const previews = import.meta.glob<string>('../data/previews/*.webp', { eager: true, query: '?url', import: 'default' });
 
 /** The route on a small map. Without an image of the map, only the route is shown. */
 function thumbnail(route: Route): HTMLElement {
-  const { toPixel } = previewView(route.lines);
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', `0 0 ${PREVIEW_SIZE} ${PREVIEW_SIZE}`);
+  const toPixel = previewProjection(route.lines);
   const d = route.lines.map((line) => `M${line.map((p) => toPixel(p).map((n) => n.toFixed(1)).join(' ')).join('L')}`).join('');
-  for (const [className, color] of [['casing', '#fff'], ['', route.color]] as const) {
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('class', className);
-    path.setAttribute('d', d);
-    path.style.stroke = color;
-    svg.append(path);
-  }
   const src = previews[`../data/previews/${route.id}.webp`];
-  const element = el('div', { className: 'thumbnail' }, src && el('img', { src, alt: '', loading: 'lazy' }));
-  element.setAttribute('aria-hidden', 'true');
-  element.append(svg);
-  return element;
+  return el(
+    'div',
+    { className: 'thumbnail' },
+    src && el('img', { src, alt: '', loading: 'lazy' }),
+    drawing(PREVIEW_SIZE, `<path class="casing" d="${d}" stroke="#fff"/><path d="${d}" stroke="${route.color}"/>`),
+  );
 }
 
-export const tourHref = ({ id }: Route) => `#/tour/${encodeURIComponent(id)}`;
+export const tourHref = ({ id }: Pick<Route, 'id'>) => `#/tour/${encodeURIComponent(id)}`;
 
 export const subtitle = (route: Route) =>
   `${CATEGORIES[route.category]} · ${route.isLoop ? 'Rundtour' : 'Streckentour'}`;

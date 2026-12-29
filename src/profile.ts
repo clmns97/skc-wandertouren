@@ -5,10 +5,10 @@ import { select } from 'd3-selection';
 import { area, line } from 'd3-shape';
 import { formatDecimal, formatNumber } from './format';
 import type { ProfilePoint, Route } from './gpx';
-import { el } from './dom';
+import { el, swatch } from './dom';
 import type { Stop } from './places';
-import { SLOPE_CLASSES, slopeRuns, type ColorRun } from './slope';
-import { WAY_TYPES, wayRuns, waySectionsOf } from './ways';
+import { SLOPE_CLASSES, slopeRuns, type ColorRun } from './runs';
+import { WAY_TYPES, wayRuns, waysOf } from './ways';
 
 /** What the route and the profile can be coloured by */
 const COLORINGS = [
@@ -22,7 +22,7 @@ const COLORINGS = [
     label: 'Wegtyp',
     title: 'Route und Profil nach Wegtyp einfärben',
     classes: Object.values(WAY_TYPES),
-    runs: (route: Route) => wayRuns(route.profile, waySectionsOf(route.id)),
+    runs: (route: Route) => wayRuns(route.profile, waysOf(route.id).typen),
   },
 ];
 
@@ -79,11 +79,7 @@ export function createProfile(
     legend.replaceChildren(
       ...(coloring?.classes ?? [])
         .filter(({ label }) => runs.some((run) => run.label === label))
-        .map(({ label, color }) => {
-          const swatch = el('span', { className: 'swatch' });
-          swatch.style.background = color;
-          return el('li', {}, swatch, label);
-        }),
+        .map(({ label, color }) => el('li', {}, swatch(color), label)),
     );
     legend.hidden = runs.length === 0;
     onColoring(runs);

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { distanceKm } from '../src/geo.ts';
 import type { RouteInfo } from '../src/gpx.ts';
-import type { WaySection } from '../src/ways.ts';
+import type { TourWays } from '../src/ways.ts';
 
 /** Anything slower counts as a break */
 const MIN_WALKING_KMH = 1;
@@ -103,9 +103,9 @@ ${lines.join('\n')}
 `;
 }
 
-/** The content of data/wegtypen.json or data/wegzeichen.json, with one line per tour. */
-export function formatSections(tours: Record<string, unknown[]>): string {
-  const lines = Object.entries(tours).map(([id, sections]) => `  ${JSON.stringify(id)}: ${JSON.stringify(sections)}`);
+/** The content of data/wege.json, with one line per tour. */
+export function formatWays(tours: Record<string, TourWays>): string {
+  const lines = Object.entries(tours).map(([id, ways]) => `  ${JSON.stringify(id)}: ${JSON.stringify(ways)}`);
   return lines.length > 0 ? `{\n${lines.join(',\n')}\n}\n` : '{}\n';
 }
 
@@ -117,8 +117,8 @@ function main(args: string[]) {
   const data = new URL('../data/', import.meta.url);
   const listFile = new URL('touren.json', data);
   const tours: RouteInfo[] = JSON.parse(readFileSync(listFile, 'utf8'));
-  const wayTypesFile = new URL('wegtypen.json', data);
-  const wayTypes: Record<string, WaySection[]> = JSON.parse(readFileSync(wayTypesFile, 'utf8'));
+  const waysFile = new URL('wege.json', data);
+  const ways: Record<string, TourWays> = JSON.parse(readFileSync(waysFile, 'utf8'));
 
   for (const file of files) {
     const tracks = readTracks(readFileSync(file, 'utf8'));
@@ -139,11 +139,11 @@ function main(args: string[]) {
       writeFileSync(target, cleanGpx(segments));
       // These belong to the old track, so npm run enrich has to make them again
       rmSync(new URL(`previews/${id}.webp`, data), { force: true });
-      delete wayTypes[id];
+      delete ways[id];
       console.log(`${verb} data/${id}.gpx from "${name}". Set its title and description in data/touren.json.`);
     });
     writeFileSync(listFile, `${JSON.stringify(tours, null, 2)}\n`);
-    writeFileSync(wayTypesFile, formatSections(wayTypes));
+    writeFileSync(waysFile, formatWays(ways));
   }
 }
 

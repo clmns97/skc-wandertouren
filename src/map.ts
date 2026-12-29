@@ -18,13 +18,12 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import mlcontour from 'maplibre-contour';
 import type { FeatureCollection } from 'geojson';
 import { el, icon } from './dom';
-import { formatNumber } from './format';
 import type { LngLat } from './geo';
 import type { Route } from './gpx';
-import { HUT, PLACE_TYPES, PLACES, positionOf, type Place, type PlaceType } from './places';
+import { HUT, PLACE_TYPES, placeDetails, PLACES, positionOf, type Place, type PlaceType } from './places';
 import trailsUrl from '../data/wanderwege.json?url';
 import { markSvg, parseMark } from './marks';
-import type { ColorRun } from './slope';
+import type { ColorRun } from './runs';
 
 setWorkerUrl(workerUrl);
 
@@ -56,7 +55,6 @@ export interface RouteMap {
   highlightRoutes(routes: Route[]): void;
   /** Marks a position on the route, or clears the mark. */
   highlightPosition(lngLat: LngLat | null): void;
-  /** Colours the shown route by steepness. */
   /** Draws coloured stretches over the route. None leave it in its own colour. */
   colorRoute(runs: ColorRun[]): void;
 }
@@ -71,12 +69,11 @@ function placeMarker(place: Place): Marker {
   const element = el('button', { type: 'button', className: `place ${place.typ}`, title: label }, icon(place.typ));
   element.setAttribute('aria-label', label);
 
-  const details = [PLACE_TYPES[place.typ], place.hoehe && `${formatNumber(place.hoehe)} m`].filter(Boolean).join(' · ');
   const content = el(
     'div',
     {},
     el('strong', {}, place.name),
-    el('p', { className: 'muted' }, details),
+    el('p', { className: 'muted' }, placeDetails(place)),
     place.beschreibung && el('p', {}, place.beschreibung),
     place.link && el('a', { href: place.link, target: '_blank', rel: 'noopener' }, 'Zur Website'),
   );
@@ -430,7 +427,7 @@ function toRunFeatures(runs: ColorRun[]): FeatureCollection {
   };
 }
 
-function boundsOf(routes: Route[]): LngLatBounds {
+export function boundsOf(routes: Route[]): LngLatBounds {
   const bounds = new LngLatBounds();
   for (const point of routes.flatMap((route) => route.lines.flat())) bounds.extend([point[0]!, point[1]!]);
   return bounds;

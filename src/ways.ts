@@ -1,8 +1,8 @@
-import wayTypes from '../data/wegtypen.json';
-import { el } from './dom';
+import tourWays from '../data/wege.json';
+import { el, swatch } from './dom';
 import { formatDecimal } from './format';
 import type { ProfilePoint } from './gpx';
-import type { ColorRun } from './slope';
+import { colorRuns, type ColorRun } from './runs';
 
 export const WAY_TYPES = {
   pfad: { label: 'Pfad', color: '#1f8a5b' },
@@ -15,49 +15,37 @@ export type WayType = keyof typeof WAY_TYPES;
 /** A type of way and the kilometre of the tour at which it ends. The next section starts there. */
 export type WaySection = [type: WayType, endKm: number];
 
-/** Empty if scripts/way-types.ts has not run for the tour. */
-export const waySectionsOf = (routeId: string) =>
-  (wayTypes as unknown as Record<string, WaySection[]>)[routeId] ?? [];
+/** A mark to follow, the kilometre up to which it leads, and the name of the trail. No mark is known where it is null. */
+export type MarkSection = [symbol: string | null, endKm: number, name?: string];
 
-/** Splits a profile where the type of way changes. Neighbours share a point, so there are no gaps. */
-export function wayRuns(profile: ProfilePoint[], sections: WaySection[]): ColorRun[] {
-  const runs: ColorRun[] = [];
-  let section = 0;
-  let open = false;
-  const add = (from: ProfilePoint, to: ProfilePoint) => {
-    if (!open) runs.push({ ...WAY_TYPES[sections[section]![0]], points: [from] });
-    open = true;
-    runs.at(-1)!.points.push(to);
-  };
-  if (sections.length === 0) return runs;
-  for (let i = 1; i < profile.length; i++) {
-    let previous = profile[i - 1]!;
-    const point = profile[i]!;
-    if (previous.segment !== point.segment) {
-      open = false;
-      continue;
-    }
-    // The last section also takes what rounding leaves over
-    while (section < sections.length - 1 && sections[section]![1] < point.km) {
-      const end = sections[section]![1];
-      if (end > previous.km) {
-        const border = pointBetween(previous, point, (end - previous.km) / (point.km - previous.km));
-        add(previous, border);
-        previous = border;
-      }
-      section++;
-      open = false;
-    }
-    add(previous, point);
-  }
-  return runs;
+/** An entry of data/wege.json. */
+export interface TourWays {
+  typen: WaySection[];
+  zeichen: MarkSection[];
 }
 
-function pointBetween(a: ProfilePoint, b: ProfilePoint, share: number): ProfilePoint {
-  const mix = (from: number, to: number) => from + (to - from) * share;
+/** Empty if scripts/way-types.ts has not run for the tour. */
+export const waysOf = (routeId: string): TourWays =>
+  (tourWays as unknown as Record<string, TourWays>)[routeId] ?? { typen: [], zeichen: [] };
+
+/** Splits a profile exactly where the type of way changes, which may be between two of its points. */
+export function wayRuns(profile: ProfilePoint[], sections: WaySection[]): ColorRun[] {
+  if (sections.length === 0) return [];
+  const withBorders = profile.flatMap((point, i) => {
+    const previous = profile[i - 1];
+    if (previous?.segment !== point.segment) return [point];
+    const borders = sections.slice(0, -1).filter(([, end]) => previous.km < end && end < point.km);
+    return [...borders.map(([, end]) => pointAt(end, previous, point)), point];
+  });
+  // The last section also takes what rounding leaves over
+  return colorRuns(withBorders, ({ km }) => WAY_TYPES[(sections.find(([, end]) => km <= end) ?? sections.at(-1)!)[0]]);
+}
+
+function pointAt(km: number, a: ProfilePoint, b: ProfilePoint): ProfilePoint {
+  const mix = (from: number, to: number) => from + ((to - from) * (km - a.km)) / (b.km - a.km);
   return {
     ...b,
-    km: mix(a.km, b.km),
+    km,
     elevation: mix(a.elevation, b.elevation),
     lngLat: [mix(a.lngLat[0], b.lngLat[0]), mix(a.lngLat[1], b.lngLat[1])],
   };
@@ -65,7 +53,7 @@ function pointBetween(a: ProfilePoint, b: ProfilePoint, share: number): ProfileP
 
 /** A bar with the share of each type of way, or nothing if scripts/way-types.ts has not run for the tour. */
 export function wayTypeSection(routeId: string): HTMLElement | undefined {
-  const sections = waySectionsOf(routeId);
+  const sections = waysOf(routeId).typen;
   if (sections.length === 0) return undefined;
   const lengths: Partial<Record<WayType, number>> = {};
   sections.forEach(([type, end], i) => {
@@ -89,13 +77,11 @@ export function wayTypeSection(routeId: string): HTMLElement | undefined {
   // The list below says the same in words
   bar.setAttribute('aria-hidden', 'true');
   const rows = parts.map(({ label, color, km }) => {
-    const swatch = el('span', { className: 'swatch' });
-    swatch.style.background = color;
     const share = Math.round((100 * km) / total);
     return el(
       'li',
       {},
-      swatch,
+      swatch(color),
       label,
       el('span', { className: 'muted' }, `${share < 1 ? '< 1' : share} %`),
       el('strong', {}, `${formatDecimal(km)} km`),

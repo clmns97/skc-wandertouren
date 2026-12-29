@@ -2,10 +2,9 @@ import { el, icon } from './dom';
 import { formatDecimal, formatDuration, formatNumber } from './format';
 import type { Route } from './gpx';
 import { markSvg, parseMark } from './marks';
-import { HUT, parkingNear, PLACE_TYPES, type Place, type PlaceType, type Stop } from './places';
+import { HUT, parkingNear, placeDetails, type Place, type PlaceType, type Stop } from './places';
 import { difficultyBadge, stat, subtitle, tourHref, walkingStat } from './overview';
-import { markSectionsOf, type MarkSection } from './trails';
-import { wayTypeSection } from './ways';
+import { waysOf, wayTypeSection, type MarkSection } from './ways';
 
 function shareButton(): HTMLElement {
   const label = el('span', {}, 'Link kopieren');
@@ -43,8 +42,7 @@ const pin = (letter: 'A' | 'B') => el('span', { className: `pin pin-${letter.toL
 const placeIcon = (type: PlaceType) => el('span', { className: `stop ${type}` }, icon(type));
 
 function stopWaypoint({ place, km }: Stop): HTMLElement {
-  const details = [PLACE_TYPES[place.typ], place.hoehe && `${formatNumber(place.hoehe)} m`].filter(Boolean).join(' · ');
-  return waypoint(placeIcon(place.typ), place.name, km, el('p', { className: 'muted' }, details));
+  return waypoint(placeIcon(place.typ), place.name, km, el('p', { className: 'muted' }, placeDetails(place)));
 }
 
 /** Tells which mark to follow from this kilometre on. */
@@ -65,7 +63,7 @@ function markWaypoint([symbol, end, name]: MarkSection, start: number): HTMLElem
 
 /** Places and marks along the tour, in order. */
 function alongTheWay(route: Route): HTMLElement[] {
-  const marks = markSectionsOf(route.id).map((section, i, all) => {
+  const marks = waysOf(route.id).zeichen.map((section, i, all) => {
     const km = all[i - 1]?.[1] ?? 0;
     return { km, row: markWaypoint(section, km) };
   });
@@ -155,7 +153,7 @@ export function renderDetail(route: Route, variants: Route[], backHref: string):
     route.description && el('p', { className: 'description' }, route.description),
     el('h2', {}, 'Tourenverlauf'),
     course(route),
-    markSectionsOf(route.id).length > 0 &&
+    waysOf(route.id).zeichen.length > 0 &&
       el('p', { className: 'muted source' }, 'Wegzeichen laut OpenStreetMap. Vor Ort können sie abweichen.'),
     wayTypeSection(route.id),
     facts.length > 0 && el('h2', {}, 'Tourdetails'),

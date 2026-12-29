@@ -86,7 +86,7 @@ Pages serves. Pushing to `main` alone does not change the site.
 |---|---|
 | `src/main.ts` | Holds the state and switches between overview and tour pages |
 | `scripts/import-tour.ts` | Adds a GPX file without personal data |
-| `scripts/way-types.ts` | Matches the tours to the ways and marked trails in OpenStreetMap (ODbL) for `data/wegtypen.json`, `data/wegzeichen.json` and `data/wanderwege.json` |
+| `scripts/way-types.ts` | Matches the tours to the ways and marked trails in OpenStreetMap (ODbL) for `data/wege.json` and `data/wanderwege.json` |
 | `scripts/trail-marks.ts` | Finds out which marks to follow on a tour |
 | `scripts/previews.ts` | Makes the small maps in `data/previews/` with Chrome |
 | `src/routes.ts` | Loads the tours in `data/` |
@@ -94,12 +94,11 @@ Pages serves. Pushing to `main` alone does not change the site.
 | `src/geo.ts` | Distances |
 | `src/colors.ts` | Gives tours that run close together different colours |
 | `src/places.ts` | Places, and which of them a tour passes |
-| `src/ways.ts` | Bar with the types of ways, and splits a route by them |
+| `src/ways.ts` | Types of ways and marks along a tour |
 | `src/marks.ts` | Names and draws the marks of the Club Vosgien |
-| `src/trails.ts` | Marks along a tour |
 | `src/variants.ts` | Puts variants of a tour together |
 | `src/preview.ts` | Which section of the map a preview shows |
-| `src/slope.ts` | Splits a route by steepness |
+| `src/runs.ts` | Splits a route into coloured stretches, for steepness and types of ways |
 | `src/filters.ts`, `src/range.ts` | Filter logic and the double-ended slider |
 | `src/overview.ts`, `src/detail.ts` | Contents of the side panel |
 | `src/map.ts` | MapLibre map: paths, contours, hillshade, 3D and routes |
