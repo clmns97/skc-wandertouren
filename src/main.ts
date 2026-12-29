@@ -42,7 +42,7 @@ try {
 const profile = createProfile(
   profileCard,
   (point) => map?.highlightPosition(point?.lngLat ?? null),
-  (slopeVisible) => map?.setSlopeVisible(slopeVisible),
+  (runs) => map?.colorRoute(runs),
 );
 
 /** Shows what the address asks for: #/tour/<id> for a tour, #/<category> or #/ for the overview. */

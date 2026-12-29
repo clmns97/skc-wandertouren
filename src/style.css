@@ -740,12 +740,19 @@ dd {
 }
 
 .readout {
-  margin-right: auto;
+  /* Cut off instead of wrapping, so that the chart stays in place under the pointer */
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.slope-legend {
+.color-legend {
+  order: 1;
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.9rem;
@@ -756,10 +763,15 @@ dd {
   list-style: none;
 }
 
-.slope-legend li {
+.color-legend li {
   display: flex;
   align-items: center;
   gap: 0.35rem;
+}
+
+.color-toggles {
+  display: flex;
+  gap: 0.4rem;
 }
 
 .swatch {
@@ -838,9 +850,15 @@ dd {
     overflow: visible;
   }
 
-  .slope-legend {
-    order: 1;
+  .profile-header h2 {
+    margin-right: auto;
+  }
+
+  .readout {
+    flex: none;
+    order: 2;
     width: 100%;
+    min-height: 1.5em;
   }
 
   h1 {

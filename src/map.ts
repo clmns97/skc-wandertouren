@@ -22,7 +22,7 @@ import { formatNumber } from './format';
 import type { LngLat } from './geo';
 import type { Route } from './gpx';
 import { HUT, PLACE_TYPES, PLACES, positionOf, type Place, type PlaceType } from './places';
-import { slopeRuns } from './slope';
+import type { ColorRun } from './slope';
 
 setWorkerUrl(workerUrl);
 
@@ -55,7 +55,8 @@ export interface RouteMap {
   /** Marks a position on the route, or clears the mark. */
   highlightPosition(lngLat: LngLat | null): void;
   /** Colours the shown route by steepness. */
-  setSlopeVisible(visible: boolean): void;
+  /** Draws coloured stretches over the route. None leave it in its own colour. */
+  colorRoute(runs: ColorRun[]): void;
 }
 
 function buttonControl(...buttons: HTMLButtonElement[]): IControl {
@@ -272,7 +273,7 @@ function addRouteLayers(map: MapLibreMap) {
   // Routes lie below all labels, so that names stay readable
   const beforeId = map.getStyle().layers.find((layer) => layer.type === 'symbol')?.id;
   map.addSource('routes', { type: 'geojson', data: NOTHING });
-  map.addSource('slope', { type: 'geojson', data: NOTHING });
+  map.addSource('color-runs', { type: 'geojson', data: NOTHING });
   map.addSource('variants', { type: 'geojson', data: NOTHING });
   const layout = { 'line-join': 'round', 'line-cap': 'round' } as const;
   const color: ExpressionSpecification = ['get', 'color'];
@@ -295,10 +296,10 @@ function addRouteLayers(map: MapLibreMap) {
   line('hover-line', color, 6);
   map.addLayer(
     {
-      id: 'slope-line',
+      id: 'color-runs',
       type: 'line',
-      source: 'slope',
-      layout: { ...layout, visibility: 'none' },
+      source: 'color-runs',
+      layout,
       paint: { 'line-color': color, 'line-width': 5 },
     },
     beforeId,
@@ -338,10 +339,10 @@ function toFeatures(routes: Route[]): FeatureCollection {
   };
 }
 
-function toSlopeFeatures(route: Route): FeatureCollection {
+function toRunFeatures(runs: ColorRun[]): FeatureCollection {
   return {
     type: 'FeatureCollection',
-    features: slopeRuns(route.profile).map(({ color, points }) => ({
+    features: runs.map(({ color, points }) => ({
       type: 'Feature',
       geometry: { type: 'LineString', coordinates: points.map((p) => p.lngLat) },
       properties: { color },
@@ -373,7 +374,7 @@ export function createMap(
   let shown: Route[] = [];
   let detail: Route | null = null;
   let otherVariants: Route[] = [];
-  let slopeVisible = false;
+  let colorRuns: ColorRun[] = [];
   let hovered: string[] = [];
   let placeMarkers: Marker[] = [];
 
@@ -402,9 +403,8 @@ export function createMap(
     for (const marker of placeMarkers) marker.getPopup()?.remove();
     map.getSource<GeoJSONSource>('routes')?.setData(toFeatures(shown));
     map.getSource<GeoJSONSource>('variants')?.setData(toFeatures(otherVariants));
-    map.getSource<GeoJSONSource>('slope')?.setData(detail ? toSlopeFeatures(detail) : NOTHING);
+    map.getSource<GeoJSONSource>('color-runs')?.setData(toRunFeatures(colorRuns));
     map.setLayoutProperty('route-arrows', 'visibility', detail ? 'visible' : 'none');
-    map.setLayoutProperty('slope-line', 'visibility', detail && slopeVisible ? 'visible' : 'none');
   };
 
   const setHovered = (ids: string[]) => {
@@ -511,9 +511,9 @@ export function createMap(
       if (lngLat) position.setLngLat(lngLat).addTo(map);
       else position.remove();
     },
-    setSlopeVisible(visible) {
-      slopeVisible = visible;
-      draw();
+    colorRoute(runs) {
+      colorRuns = runs;
+      if (ready) map.getSource<GeoJSONSource>('color-runs')?.setData(toRunFeatures(runs));
     },
   };
 }

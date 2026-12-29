@@ -10,14 +10,16 @@ export const SLOPE_CLASSES = [
 
 const classOf = (slope: number) => SLOPE_CLASSES.findIndex(({ below }) => Math.abs(slope) < below);
 
-export interface SlopeRun {
+/** A stretch of a route with one colour. */
+export interface ColorRun {
+  label: string;
   color: string;
   points: ProfilePoint[];
 }
 
 /** Splits a profile into stretches of the same steepness. Neighbours share a point, so there are no gaps. */
-export function slopeRuns(profile: ProfilePoint[]): SlopeRun[] {
-  const runs: SlopeRun[] = [];
+export function slopeRuns(profile: ProfilePoint[]): ColorRun[] {
+  const runs: ColorRun[] = [];
   let currentClass = -1;
   for (let i = 1; i < profile.length; i++) {
     const previous = profile[i - 1]!;
@@ -28,7 +30,8 @@ export function slopeRuns(profile: ProfilePoint[]): SlopeRun[] {
     }
     const nextClass = classOf(point.slope);
     if (nextClass !== currentClass) {
-      runs.push({ color: SLOPE_CLASSES[nextClass]!.color, points: [previous] });
+      const { label, color } = SLOPE_CLASSES[nextClass]!;
+      runs.push({ label, color, points: [previous] });
       currentClass = nextClass;
     }
     runs.at(-1)!.points.push(point);

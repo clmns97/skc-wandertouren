@@ -1,5 +1,5 @@
 /**
- * Looks up how much of each tour runs on paths, tracks and roads, and saves it in
+ * Looks up where each tour runs on paths, tracks and roads, and saves it in
  * data/wegtypen.json. Part of npm run enrich, which skips tours that are done.
  * Use `node scripts/way-types.ts --all` to look up all of them again.
  *
@@ -11,8 +11,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Position } from 'geojson';
 import { distanceKm } from '../src/geo.ts';
-import type { WayTypes } from '../src/ways.ts';
-import { readTracks } from './import-tour.ts';
+import type { WaySection, WayType } from '../src/ways.ts';
+import { formatWayTypes, readTracks } from './import-tour.ts';
 
 const OVERPASS_URL = process.env.OVERPASS_URL ?? 'https://overpass-api.de/api/interpreter';
 const FILE = 'data/wegtypen.json';
@@ -20,6 +20,8 @@ const ATTEMPTS = 4;
 const PAUSE_MS = 5000;
 
 const STEP_KM = 0.015;
+/** Shorter sections are mostly crossings and junctions, so they join a neighbour */
+const MIN_SECTION_KM = 0.05;
 /** Further away than this, the tour does not follow the way */
 const MAX_METRES = 30;
 /** Added to the distance of a way that runs across the tour instead of along it */
@@ -36,10 +38,11 @@ type Point = [x: number, y: number];
 type Segment = [Point, Point, highway: string];
 
 const PATHS = ['path', 'footway', 'steps', 'bridleway'];
-const typeOf = (highway: string) => (PATHS.includes(highway) ? 'pfad' : highway === 'track' ? 'forstweg' : 'strasse');
+const typeOf = (highway: string): WayType =>
+  (PATHS.includes(highway) ? 'pfad' : highway === 'track' ? 'forstweg' : 'strasse');
 
-/** Kilometres of a track on each type of way. */
-export function wayTypes(lines: Position[][], ways: Way[]): WayTypes {
+/** The types of ways along a track, in order. */
+export function waySections(lines: Position[][], ways: Way[]): WaySection[] {
   // Flat coordinates in metres, which is exact enough for the size of a tour
   const latitude = lines[0]![0]![1]!;
   const stretch = Math.cos((latitude * Math.PI) / 180);
@@ -59,7 +62,7 @@ export function wayTypes(lines: Position[][], ways: Way[]): WayTypes {
     }
   }
 
-  const totals: Required<WayTypes> = { pfad: 0, forstweg: 0, strasse: 0, unbekannt: 0 };
+  const runs: { type: WayType; km: number }[] = [];
   for (const line of lines) {
     for (let i = 1; i < line.length; i++) {
       const [a, b] = [toMetres(line[i - 1]!), toMetres(line[i]!)];
@@ -78,12 +81,30 @@ export function wayTypes(lines: Position[][], ways: Way[]): WayTypes {
             }
           }
         }
-        totals[best.highway ? typeOf(best.highway) : 'unbekannt'] += km / steps;
+        const type = best.highway ? typeOf(best.highway) : 'unbekannt';
+        if (runs.at(-1)?.type === type) runs.at(-1)!.km += km / steps;
+        else runs.push({ type, km: km / steps });
       }
     }
   }
-  const rounded = Object.entries(totals).map(([type, km]) => [type, Math.round(km * 100) / 100] as const);
-  return Object.fromEntries(rounded.filter(([, km]) => km > 0));
+  joinShortRuns(runs);
+  let end = 0;
+  return runs.map(({ type, km }) => [type, Math.round((end += km) * 1000) / 1000]);
+}
+
+/** Starts with the shortest one and gives it the type of its longer neighbour. */
+function joinShortRuns(runs: { type: WayType; km: number }[]) {
+  while (runs.length > 1) {
+    const shortest = runs.reduce((min, run, i) => (run.km < runs[min]!.km ? i : min), 0);
+    if (runs[shortest]!.km >= MIN_SECTION_KM) return;
+    const [before, after] = [runs[shortest - 1], runs[shortest + 1]];
+    const { type } = (before?.km ?? 0) > (after?.km ?? 0) ? before! : after!;
+    // Both neighbours can have this type, and then all three become one
+    const first = before?.type === type ? shortest - 1 : shortest;
+    const last = after?.type === type ? shortest + 1 : shortest;
+    const km = runs.slice(first, last + 1).reduce((sum, run) => sum + run.km, 0);
+    runs.splice(first, last - first + 1, { type, km });
+  }
 }
 
 const between = (a: Point, b: Point, share: number): Point => [
@@ -137,16 +158,16 @@ async function fetchWays(lines: Position[][]): Promise<Way[]> {
 
 async function main(all: boolean) {
   const tours: { id: string }[] = JSON.parse(readFileSync('data/touren.json', 'utf8'));
-  const known: Record<string, WayTypes> = all ? {} : JSON.parse(readFileSync(FILE, 'utf8'));
+  const known: Record<string, WaySection[]> = all ? {} : JSON.parse(readFileSync(FILE, 'utf8'));
   for (const { id } of tours) {
     if (known[id]) continue;
     const tracks = readTracks(readFileSync(`data/${id}.gpx`, 'utf8'));
     const lines = tracks.flatMap(({ segments }) => segments.map((points) => points.map((p) => [Number(p.lon), Number(p.lat)])));
-    known[id] = wayTypes(lines, await fetchWays(lines));
+    known[id] = waySections(lines, await fetchWays(lines));
     // In the order of touren.json, and without tours that are gone
-    const sorted = Object.fromEntries(tours.flatMap((tour) => (known[tour.id] ? [[tour.id, known[tour.id]]] : [])));
-    writeFileSync(FILE, `${JSON.stringify(sorted, null, 2)}\n`);
-    console.log(`Way types of ${id}: ${JSON.stringify(known[id])}`);
+    const sorted = Object.fromEntries(tours.flatMap((tour) => (known[tour.id] ? [[tour.id, known[tour.id]!]] : [])));
+    writeFileSync(FILE, formatWayTypes(sorted));
+    console.log(`Way types of ${id}: ${known[id].length} sections`);
     // Goes easy on the free server
     await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
   }

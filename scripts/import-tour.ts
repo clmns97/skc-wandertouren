@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { distanceKm } from '../src/geo.ts';
 import type { RouteInfo } from '../src/gpx.ts';
+import type { WaySection } from '../src/ways.ts';
 
 /** Anything slower counts as a break */
 const MIN_WALKING_KMH = 1;
@@ -102,6 +103,12 @@ ${lines.join('\n')}
 `;
 }
 
+/** The content of data/wegtypen.json, with one line per tour. */
+export function formatWayTypes(wayTypes: Record<string, WaySection[]>): string {
+  const lines = Object.entries(wayTypes).map(([id, sections]) => `  ${JSON.stringify(id)}: ${JSON.stringify(sections)}`);
+  return lines.length > 0 ? `{\n${lines.join(',\n')}\n}\n` : '{}\n';
+}
+
 function main(args: string[]) {
   const planned = args.includes('--geplant');
   const files = args.filter((arg) => !arg.startsWith('--'));
@@ -111,7 +118,7 @@ function main(args: string[]) {
   const listFile = new URL('touren.json', data);
   const tours: RouteInfo[] = JSON.parse(readFileSync(listFile, 'utf8'));
   const wayTypesFile = new URL('wegtypen.json', data);
-  const wayTypes: Record<string, unknown> = JSON.parse(readFileSync(wayTypesFile, 'utf8'));
+  const wayTypes: Record<string, WaySection[]> = JSON.parse(readFileSync(wayTypesFile, 'utf8'));
 
   for (const file of files) {
     const tracks = readTracks(readFileSync(file, 'utf8'));
@@ -136,7 +143,7 @@ function main(args: string[]) {
       console.log(`${verb} data/${id}.gpx from "${name}". Set its title and description in data/touren.json.`);
     });
     writeFileSync(listFile, `${JSON.stringify(tours, null, 2)}\n`);
-    writeFileSync(wayTypesFile, `${JSON.stringify(wayTypes, null, 2)}\n`);
+    writeFileSync(wayTypesFile, formatWayTypes(wayTypes));
   }
 }
 

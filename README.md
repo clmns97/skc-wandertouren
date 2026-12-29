@@ -93,7 +93,7 @@ Pages serves. Pushing to `main` alone does not change the site.
 | `src/geo.ts` | Distances |
 | `src/colors.ts` | Gives tours that run close together different colours |
 | `src/places.ts` | Places, and which of them a tour passes |
-| `src/ways.ts` | Bar with the types of ways |
+| `src/ways.ts` | Bar with the types of ways, and splits a route by them |
 | `src/variants.ts` | Puts variants of a tour together |
 | `src/preview.ts` | Which section of the map a preview shows |
 | `src/slope.ts` | Splits a route by steepness |
