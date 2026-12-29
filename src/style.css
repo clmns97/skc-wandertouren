@@ -543,6 +543,31 @@ legend {
   border-left: 2px dashed var(--border);
 }
 
+.mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+
+/* No mark known */
+.mark:empty::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: 2px dashed var(--text-muted);
+  border-radius: 50%;
+}
+
+.mark-row strong {
+  font-weight: 500;
+}
+
+.source {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+}
+
 .pin {
   display: grid;
   place-items: center;
@@ -673,6 +698,7 @@ dd {
 
 .place-toggles {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
 }
 

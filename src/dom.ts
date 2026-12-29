@@ -22,6 +22,7 @@ const ICONS = {
   wasserfall: '<path d="M3 5h6v11M9 5h6M15 5v11M12 9v8M5 20c2 0 2-1.500 3.500-1.500S10.500 20 12 20s2-1.500 3.500-1.500S17 20 19 20"/>',
   einkehr: '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 2-3 5-3 9h3"/>',
   parkplatz: '<path d="M9 20V5h4a4 4 0 0 1 0 8H9"/>',
+  schild: '<path d="M12 3v18M12 5h6l3 3-3 3h-6M12 11H6l-3 3 3 3h6"/>',
   time: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',
   distance: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
   speed: '<path d="M4.5 18a9 9 0 1 1 15 0M12 14l4-5"/>',

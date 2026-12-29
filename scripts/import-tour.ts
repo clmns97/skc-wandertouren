@@ -103,9 +103,9 @@ ${lines.join('\n')}
 `;
 }
 
-/** The content of data/wegtypen.json, with one line per tour. */
-export function formatWayTypes(wayTypes: Record<string, WaySection[]>): string {
-  const lines = Object.entries(wayTypes).map(([id, sections]) => `  ${JSON.stringify(id)}: ${JSON.stringify(sections)}`);
+/** The content of data/wegtypen.json or data/wegzeichen.json, with one line per tour. */
+export function formatSections(tours: Record<string, unknown[]>): string {
+  const lines = Object.entries(tours).map(([id, sections]) => `  ${JSON.stringify(id)}: ${JSON.stringify(sections)}`);
   return lines.length > 0 ? `{\n${lines.join(',\n')}\n}\n` : '{}\n';
 }
 
@@ -143,7 +143,7 @@ function main(args: string[]) {
       console.log(`${verb} data/${id}.gpx from "${name}". Set its title and description in data/touren.json.`);
     });
     writeFileSync(listFile, `${JSON.stringify(tours, null, 2)}\n`);
-    writeFileSync(wayTypesFile, formatWayTypes(wayTypes));
+    writeFileSync(wayTypesFile, formatSections(wayTypes));
   }
 }
 

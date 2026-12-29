@@ -36,7 +36,7 @@ npm run build    # type check and production build in dist/
    `schwer`) in `data/touren.json`. The list there also sets the order of the
    tours on the site.
 
-3. Look up its types of ways in OpenStreetMap and make its small map for the
+3. Look up its types of ways and trail marks in OpenStreetMap and make its small map for the
    overview, which needs Google Chrome:
 
    ```sh
@@ -86,7 +86,8 @@ Pages serves. Pushing to `main` alone does not change the site.
 |---|---|
 | `src/main.ts` | Holds the state and switches between overview and tour pages |
 | `scripts/import-tour.ts` | Adds a GPX file without personal data |
-| `scripts/way-types.ts` | Matches the tours to the ways in OpenStreetMap (ODbL) for `data/wegtypen.json` |
+| `scripts/way-types.ts` | Matches the tours to the ways and marked trails in OpenStreetMap (ODbL) for `data/wegtypen.json`, `data/wegzeichen.json` and `data/wanderwege.json` |
+| `scripts/trail-marks.ts` | Finds out which marks to follow on a tour |
 | `scripts/previews.ts` | Makes the small maps in `data/previews/` with Chrome |
 | `src/routes.ts` | Loads the tours in `data/` |
 | `src/gpx.ts` | Turns GPX into a route with stats |
@@ -94,6 +95,8 @@ Pages serves. Pushing to `main` alone does not change the site.
 | `src/colors.ts` | Gives tours that run close together different colours |
 | `src/places.ts` | Places, and which of them a tour passes |
 | `src/ways.ts` | Bar with the types of ways, and splits a route by them |
+| `src/marks.ts` | Names and draws the marks of the Club Vosgien |
+| `src/trails.ts` | Marks along a tour |
 | `src/variants.ts` | Puts variants of a tour together |
 | `src/preview.ts` | Which section of the map a preview shows |
 | `src/slope.ts` | Splits a route by steepness |

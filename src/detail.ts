@@ -1,8 +1,10 @@
 import { el, icon } from './dom';
 import { formatDecimal, formatDuration, formatNumber } from './format';
 import type { Route } from './gpx';
+import { markSvg, parseMark } from './marks';
 import { HUT, parkingNear, PLACE_TYPES, type Place, type PlaceType, type Stop } from './places';
 import { difficultyBadge, stat, subtitle, tourHref, walkingStat } from './overview';
+import { markSectionsOf, type MarkSection } from './trails';
 import { wayTypeSection } from './ways';
 
 function shareButton(): HTMLElement {
@@ -45,7 +47,33 @@ function stopWaypoint({ place, km }: Stop): HTMLElement {
   return waypoint(placeIcon(place.typ), place.name, km, el('p', { className: 'muted' }, details));
 }
 
-/** The tour from start to end, with the places it passes. */
+/** Tells which mark to follow from this kilometre on. */
+function markWaypoint([symbol, end, name]: MarkSection, start: number): HTMLElement {
+  const mark = symbol ? parseMark(symbol) : undefined;
+  const sign = el('span', { className: 'mark' });
+  if (symbol && mark) sign.innerHTML = markSvg([symbol]);
+  const length = `${formatDecimal(end - start)} km`;
+  const row = waypoint(
+    sign,
+    mark?.label ?? 'Kein Wegzeichen bekannt',
+    start,
+    el('p', { className: 'muted' }, mark ? [name, `${length} folgen`].filter(Boolean).join(' · ') : length),
+  );
+  row.className = 'mark-row';
+  return row;
+}
+
+/** Places and marks along the tour, in order. */
+function alongTheWay(route: Route): HTMLElement[] {
+  const marks = markSectionsOf(route.id).map((section, i, all) => {
+    const km = all[i - 1]?.[1] ?? 0;
+    return { km, row: markWaypoint(section, km) };
+  });
+  const stops = route.stops.map((stop) => ({ km: stop.km, row: stopWaypoint(stop) }));
+  return [...marks, ...stops].sort((a, b) => a.km - b.km).map(({ row }) => row);
+}
+
+/** The tour from start to end, with the places it passes and the marks to follow. */
 function course(route: Route): HTMLElement {
   const fromHut = route.category === 'ab-der-huette';
   const startParking = fromHut ? undefined : parkingNear(route.start);
@@ -56,7 +84,7 @@ function course(route: Route): HTMLElement {
     'ol',
     { className: 'waypoints' },
     waypoint(startMarker(), fromHut ? HUT.name : 'Startpunkt', 0, startParking && directions(startParking)),
-    ...route.stops.map(stopWaypoint),
+    ...alongTheWay(route),
     route.isLoop
       ? waypoint(startMarker(), `Zurück ${fromHut ? 'an der Hütte' : 'am Start'}`, route.length)
       : waypoint(
@@ -127,6 +155,8 @@ export function renderDetail(route: Route, variants: Route[], backHref: string):
     route.description && el('p', { className: 'description' }, route.description),
     el('h2', {}, 'Tourenverlauf'),
     course(route),
+    markSectionsOf(route.id).length > 0 &&
+      el('p', { className: 'muted source' }, 'Wegzeichen laut OpenStreetMap. Vor Ort können sie abweichen.'),
     wayTypeSection(route.id),
     facts.length > 0 && el('h2', {}, 'Tourdetails'),
     el('dl', {}, ...facts.map(([term, value]) => el('div', {}, el('dt', {}, term), el('dd', {}, value)))),

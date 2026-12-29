@@ -22,6 +22,8 @@ import { formatNumber } from './format';
 import type { LngLat } from './geo';
 import type { Route } from './gpx';
 import { HUT, PLACE_TYPES, PLACES, positionOf, type Place, type PlaceType } from './places';
+import trailsUrl from '../data/wanderwege.json?url';
+import { markSvg, parseMark } from './marks';
 import type { ColorRun } from './slope';
 
 setWorkerUrl(workerUrl);
@@ -84,7 +86,7 @@ function placeMarker(place: Place): Marker {
 }
 
 /** Buttons that show or hide groups of places. The club's hut is always visible. */
-function addPlaces(map: MapLibreMap): Marker[] {
+function addPlaces(map: MapLibreMap, ...otherToggles: HTMLElement[]): Marker[] {
   const hut = placeMarker(HUT).addTo(map);
   const all = [hut];
   const groups: { label: string; types: PlaceType[]; visible: boolean }[] = [
@@ -105,7 +107,7 @@ function addPlaces(map: MapLibreMap): Marker[] {
     show(visible);
     return button;
   });
-  const group = el('div', { className: 'maplibregl-ctrl place-toggles' }, ...buttons);
+  const group = el('div', { className: 'maplibregl-ctrl place-toggles' }, ...buttons, ...otherToggles);
   map.addControl({ onAdd: () => group, onRemove: () => group.remove() }, 'top-left');
 
   // From far away the places would only cover the tours
@@ -113,6 +115,84 @@ function addPlaces(map: MapLibreMap): Marker[] {
   map.on('zoom', updateZoom);
   updateZoom();
   return all;
+}
+
+/** Shows all marked trails with their signs. They are loaded only when someone wants to see them. */
+function trailsButton(map: MapLibreMap): HTMLButtonElement {
+  const button = el(
+    'button',
+    { type: 'button', className: 'place-toggle', title: 'Markierte Wanderwege mit ihren Wegzeichen' },
+    icon('schild'),
+    'Wanderwege',
+  );
+  button.setAttribute('aria-pressed', 'false');
+  let loading: Promise<void> | undefined;
+  button.addEventListener('click', async () => {
+    const visible = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(visible));
+    try {
+      await (loading ??= addTrails(map));
+    } catch (error) {
+      console.error('Could not load trails:', error);
+      loading = undefined;
+      button.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    // It may have been pressed again while loading
+    const visibility = button.getAttribute('aria-pressed') === 'true' ? 'visible' : 'none';
+    for (const layer of TRAIL_LAYERS) map.setLayoutProperty(layer, 'visibility', visibility);
+  });
+  return button;
+}
+
+const TRAIL_LAYERS = ['trail-casing', 'trail-line', 'trail-signs'];
+
+async function addTrails(map: MapLibreMap) {
+  const response = await fetch(trailsUrl);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const trails: FeatureCollection = await response.json();
+  // Trails with several marks show all of them, but the line has the colour of the first
+  const combinations = new Set(trails.features.map(({ properties }) => String(properties!.marks)));
+  await Promise.all(
+    [...combinations].map(async (marks) => {
+      const image = new Image();
+      image.src = `data:image/svg+xml,${encodeURIComponent(markSvg(marks.split(' '), 40))}`;
+      await image.decode();
+      map.addImage(`marks ${marks}`, image, { pixelRatio: 2 });
+    }),
+  );
+  for (const { properties } of trails.features) {
+    properties!.color = parseMark(properties!.marks.split(' ')[0])?.color;
+  }
+
+  map.addSource('trails', { type: 'geojson', data: trails });
+  // Below the tours
+  const line = (id: string, paint: LineLayerSpecification['paint']) =>
+    map.addLayer(
+      { id, type: 'line', source: 'trails', minzoom: 10, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint },
+      'variant-casing',
+    );
+  // Faint from far away, where they would hide the tours
+  const byZoom = (far: number, near: number): ExpressionSpecification => ['interpolate', ['linear'], ['zoom'], 11.5, far, 13, near];
+  line('trail-casing', { 'line-color': '#fff', 'line-width': 3.5, 'line-opacity': byZoom(0, 0.7) });
+  line('trail-line', { 'line-color': ['get', 'color'], 'line-width': byZoom(1, 1.75), 'line-opacity': byZoom(0.45, 1) });
+  map.addLayer(
+    {
+      id: 'trail-signs',
+      type: 'symbol',
+      source: 'trails',
+      minzoom: 12,
+      layout: {
+        'symbol-placement': 'line',
+        'symbol-spacing': 160,
+        'icon-image': ['concat', 'marks ', ['get', 'marks']],
+        // Upright, like on the trees
+        'icon-rotation-alignment': 'viewport',
+        'icon-padding': 6,
+      },
+    },
+    'route-arrows',
+  );
 }
 
 function terrainButton(map: MapLibreMap): HTMLButtonElement {
@@ -425,7 +505,7 @@ export function createMap(
     localizeLabels(map);
     addHikingLayers(map);
     addRouteLayers(map);
-    placeMarkers = addPlaces(map);
+    placeMarkers = addPlaces(map, trailsButton(map));
     ready = true;
     setHovered(hovered);
 
