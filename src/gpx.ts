@@ -43,6 +43,10 @@ type Difficulty = 'leicht' | 'mittel' | 'schwer';
 export interface RouteInfo {
   id: string;
   titel?: string;
+  /** Tours with the same group are variants of each other and share a card in the overview */
+  gruppe?: string;
+  /** Name of this variant, which needs a group */
+  variante?: string;
   beschreibung?: string;
   schwierigkeit?: Difficulty | '';
   /** Planned in advance, so its walking time is an estimate */
@@ -55,6 +59,8 @@ export interface RouteInfo {
 export interface Route extends RouteStats {
   id: string;
   name: string;
+  group: string | null;
+  variant: string | null;
   description: string;
   difficulty: Difficulty | null;
   category: Category;
@@ -175,6 +181,8 @@ export function parseRoute(
   return {
     id: info.id,
     name: info.titel || fallbackName,
+    group: info.gruppe || null,
+    variant: info.variante || null,
     description: info.beschreibung ?? '',
     difficulty: info.schwierigkeit || null,
     walkingMinutes: info.gehzeitMinuten ?? estimateMinutes(stats),

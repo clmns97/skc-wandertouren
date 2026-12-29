@@ -13,14 +13,15 @@ const byId = (id: string) => document.getElementById(id)!;
 const panel = byId('panel');
 const profileCard = byId('profile');
 
-const routes = await loadRoutes();
+const tours = await loadRoutes();
+const routes = tours.flat();
 let overviewScroll = 0;
 let overviewHash = '#/';
 
 const overview = createOverview(
-  routes,
+  tours,
   (visible) => map?.showOverview(visible, { fit: false }),
-  (route) => map?.highlightRoute(route),
+  (hovered) => map?.highlightRoutes(hovered),
 );
 
 let map: RouteMap | null = null;
@@ -55,9 +56,10 @@ function navigate() {
   profile.showRoute(route ?? null);
 
   if (route) {
-    panel.replaceChildren(renderDetail(route, overviewHash));
+    const variants = tours.find((tour) => tour.includes(route))!;
+    panel.replaceChildren(renderDetail(route, variants, overviewHash));
     panel.scrollTop = 0;
-    map?.showRoute(route);
+    map?.showRoute(route, variants);
   } else {
     const key = location.hash.slice(2);
     const category = Object.hasOwn(CATEGORIES, key) ? (key as Category) : null;

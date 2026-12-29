@@ -2,7 +2,7 @@ import { el, icon } from './dom';
 import { formatDecimal, formatDuration, formatNumber } from './format';
 import type { Route } from './gpx';
 import { HUT, parkingNear, PLACE_TYPES, type Place, type PlaceType, type Stop } from './places';
-import { difficultyBadge, stat, subtitle, walkingStat } from './overview';
+import { difficultyBadge, stat, subtitle, tourHref, walkingStat } from './overview';
 
 function shareButton(): HTMLElement {
   const label = el('span', {}, 'Link kopieren');
@@ -68,8 +68,23 @@ function course(route: Route): HTMLElement {
   );
 }
 
+/** Links to the variants of a tour, to compare and switch between them. */
+function variantSwitch(route: Route, variants: Route[]): HTMLElement {
+  const links = variants.map((variant) => {
+    const link = el(
+      'a',
+      { href: tourHref(variant) },
+      el('strong', {}, variant.variant ?? variant.name),
+      el('span', {}, `${formatDecimal(variant.length)} km · ${formatNumber(variant.elevationGain)} m ↑`),
+    );
+    if (variant === route) link.ariaCurrent = 'page';
+    return link;
+  });
+  return el('nav', { className: 'variants', ariaLabel: 'Varianten' }, ...links);
+}
+
 /** `backHref` leads to the overview with the category the visitor came from. */
-export function renderDetail(route: Route, backHref: string): HTMLElement {
+export function renderDetail(route: Route, variants: Route[], backHref: string): HTMLElement {
   const facts: [string, string][] = [];
   facts.push([route.timeEstimated ? 'Gehzeit (geschätzt)' : 'Gehzeit', formatDuration(route.walkingMinutes)]);
   if (route.totalMinutes) facts.push(['Mit Pausen', formatDuration(route.totalMinutes)]);
@@ -82,6 +97,7 @@ export function renderDetail(route: Route, backHref: string): HTMLElement {
     el('a', { className: 'back', href: backHref }, icon('back'), 'Alle Touren'),
     el('p', { className: 'muted' }, subtitle(route)),
     el('h1', {}, route.name, difficultyBadge(route)),
+    variants.length > 1 && variantSwitch(route, variants),
     el(
       'p',
       { className: 'stats' },

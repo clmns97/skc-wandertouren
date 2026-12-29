@@ -10,6 +10,8 @@ import {
   type GeoJSONSource,
   type ExpressionSpecification,
   type IControl,
+  type LineLayerSpecification,
+  type MapLayerMouseEvent,
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
@@ -46,9 +48,10 @@ const GERMAN_CONTROLS = {
 
 export interface RouteMap {
   showOverview(routes: Route[], options: { fit: boolean }): void;
-  showRoute(route: Route): void;
-  /** Highlights one of the routes in the overview. */
-  highlightRoute(route: Route | null): void;
+  /** Shows a route, and its variants dashed. */
+  showRoute(route: Route, variants: Route[]): void;
+  /** Highlights some of the routes in the overview. */
+  highlightRoutes(routes: Route[]): void;
   /** Marks a position on the route, or clears the mark. */
   highlightPosition(lngLat: LngLat | null): void;
   /** Colours the shown route by steepness. */
@@ -270,6 +273,7 @@ function addRouteLayers(map: MapLibreMap) {
   const beforeId = map.getStyle().layers.find((layer) => layer.type === 'symbol')?.id;
   map.addSource('routes', { type: 'geojson', data: NOTHING });
   map.addSource('slope', { type: 'geojson', data: NOTHING });
+  map.addSource('variants', { type: 'geojson', data: NOTHING });
   const layout = { 'line-join': 'round', 'line-cap': 'round' } as const;
   const color: ExpressionSpecification = ['get', 'color'];
   const line = (id: string, color: string | ExpressionSpecification, width: number) =>
@@ -277,6 +281,13 @@ function addRouteLayers(map: MapLibreMap) {
       { id, type: 'line', source: 'routes', layout, paint: { 'line-color': color, 'line-width': width } },
       beforeId,
     );
+
+  // Variants lie below the route, so they show only where they leave it
+  const variantLine = (id: string, paint: LineLayerSpecification['paint']) =>
+    map.addLayer({ id, type: 'line', source: 'variants', layout, paint }, beforeId);
+  variantLine('variant-casing', { 'line-color': '#fff', 'line-width': 5, 'line-opacity': 0.8 });
+  variantLine('variant-line', { 'line-color': color, 'line-width': 2.5, 'line-dasharray': [1.5, 2] });
+  variantLine('variant-hit', { 'line-color': '#000', 'line-opacity': 0, 'line-width': 20 });
 
   line('route-casing', '#fff', 8);
   line('route-line', color, 4.5);
@@ -361,8 +372,9 @@ export function createMap(
   let ready = false;
   let shown: Route[] = [];
   let detail: Route | null = null;
+  let otherVariants: Route[] = [];
   let slopeVisible = false;
-  let hovered: string | null = null;
+  let hovered: string[] = [];
   let placeMarkers: Marker[] = [];
 
   const pin = (letter: string) =>
@@ -375,7 +387,8 @@ export function createMap(
     if (!ready || shown.length === 0) return;
     // The profile below the map may just have appeared
     map.resize();
-    map.fitBounds(boundsOf(shown), {
+    // With all variants, so that the map stays in place when switching between them
+    map.fitBounds(boundsOf([...shown, ...otherVariants]), {
       padding: { top: 90, right: 70, bottom: 70, left: 50 },
       maxZoom: 15,
       // Not the current pitch, which may be halfway through switching 3D on or off
@@ -388,22 +401,23 @@ export function createMap(
     if (!ready) return;
     for (const marker of placeMarkers) marker.getPopup()?.remove();
     map.getSource<GeoJSONSource>('routes')?.setData(toFeatures(shown));
+    map.getSource<GeoJSONSource>('variants')?.setData(toFeatures(otherVariants));
     map.getSource<GeoJSONSource>('slope')?.setData(detail ? toSlopeFeatures(detail) : NOTHING);
     map.setLayoutProperty('route-arrows', 'visibility', detail ? 'visible' : 'none');
     map.setLayoutProperty('slope-line', 'visibility', detail && slopeVisible ? 'visible' : 'none');
   };
 
-  const setHovered = (id: string | null) => {
-    hovered = id;
+  const setHovered = (ids: string[]) => {
+    hovered = ids;
     if (!ready) return;
     map.setPaintProperty('route-line', 'line-width', detail ? 4.5 : 3);
     map.setPaintProperty('route-casing', 'line-width', detail ? 8 : 5);
     for (const layer of ['hover-casing', 'hover-line']) {
-      map.setFilter(layer, ['==', ['get', 'routeId'], id ?? '']);
+      map.setFilter(layer, ['in', ['get', 'routeId'], ['literal', ids]]);
     }
     // The other tours step back
     for (const layer of ['route-casing', 'route-line']) {
-      map.setPaintProperty(layer, 'line-opacity', id ? 0.3 : 1);
+      map.setPaintProperty(layer, 'line-opacity', ids.length > 0 ? 0.3 : 1);
     }
   };
 
@@ -428,20 +442,35 @@ export function createMap(
 
   map.on('mousemove', 'route-hit', ({ features }) => {
     const id = features?.[0]?.properties.routeId ?? null;
-    if (detail || id === hovered) return;
+    if (detail || !id || (hovered.length === 1 && hovered[0] === id)) return;
     map.getCanvas().style.cursor = 'pointer';
-    setHovered(id);
+    setHovered([id]);
     onHover(id);
   });
   map.on('mouseleave', 'route-hit', () => {
     map.getCanvas().style.cursor = '';
     if (detail) return;
-    setHovered(null);
+    setHovered([]);
     onHover(null);
   });
   map.on('click', 'route-hit', ({ features }) => {
     const id = features?.[0]?.properties.routeId;
     if (!detail && id) onSelect(id);
+  });
+
+  const variantAt = ({ point, features }: MapLayerMouseEvent): string | undefined => {
+    const onRoute = map.queryRenderedFeatures(point, { layers: ['route-line'] }).length > 0;
+    return onRoute ? undefined : features?.[0]?.properties.routeId;
+  };
+  map.on('mousemove', 'variant-hit', (event) => {
+    map.getCanvas().style.cursor = variantAt(event) ? 'pointer' : '';
+  });
+  map.on('mouseleave', 'variant-hit', () => {
+    map.getCanvas().style.cursor = '';
+  });
+  map.on('click', 'variant-hit', (event) => {
+    const id = variantAt(event);
+    if (id) onSelect(id);
   });
 
   map.on('error', ({ error }) => {
@@ -456,17 +485,19 @@ export function createMap(
     showOverview(routes, options) {
       shown = routes;
       detail = null;
+      otherVariants = [];
       startPin.remove();
       endPin.remove();
-      setHovered(null);
+      setHovered([]);
       draw();
       if (options.fit) fit();
     },
-    showRoute(route) {
+    showRoute(route, variants) {
       shown = [route];
+      otherVariants = variants.filter((variant) => variant !== route);
       detail = route;
       map.getCanvas().style.cursor = '';
-      setHovered(null);
+      setHovered([]);
       // The hut has its own marker
       if (route.isLoop || route.endsAtHut) endPin.remove();
       else endPin.setLngLat(route.end).addTo(map);
@@ -475,7 +506,7 @@ export function createMap(
       draw();
       fit();
     },
-    highlightRoute: (route) => setHovered(route?.id ?? null),
+    highlightRoutes: (routes) => setHovered(routes.map((route) => route.id)),
     highlightPosition(lngLat) {
       if (lngLat) position.setLngLat(lngLat).addTo(map);
       else position.remove();
@@ -485,4 +516,22 @@ export function createMap(
       draw();
     },
   };
+}
+
+/** The hiking map without labels and controls, for the images made by scripts/previews.ts. */
+export async function createPreviewMap(container: HTMLElement): Promise<MapLibreMap> {
+  const map = new MapLibreMap({
+    container,
+    style: STYLE_URL,
+    interactive: false,
+    attributionControl: false,
+    fadeDuration: 0,
+    canvasContextAttributes: { preserveDrawingBuffer: true },
+  });
+  await map.once('style.load');
+  addHikingLayers(map);
+  for (const layer of map.getStyle().layers) {
+    if (layer.type === 'symbol') map.setLayoutProperty(layer.id, 'visibility', 'none');
+  }
+  return map;
 }

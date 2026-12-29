@@ -36,12 +36,31 @@ npm run build    # type check and production build in dist/
    `schwer`) in `data/touren.json`. The list there also sets the order of the
    tours on the site.
 
+3. Make its small map for the overview, which needs Google Chrome:
+
+   ```sh
+   npm run previews
+   ```
+
 Importing a file again updates the track and keeps the texts. The build fails if a
 GPX file in `data/` contains times or is missing from the list.
 
 Tours are sorted into categories by themselves: a start within 300 m of the club's
 hut makes it "Ab der Hütte", anything else "Mit Anfahrt". Each category has its own
 address to link to, such as `/#/ab-der-huette`.
+
+## Variants
+
+Similar tours can share one card in the overview. Give them the same `gruppe`, which
+becomes the title of the card, and a `variante` each:
+
+```json
+"gruppe": "Wormsa",
+"variante": "über Schiessroth"
+```
+
+The tour page then has buttons to switch between them, and the map shows the others
+dashed. The first one in the list comes first.
 
 ## Places
 
@@ -66,11 +85,14 @@ Pages serves. Pushing to `main` alone does not change the site.
 |---|---|
 | `src/main.ts` | Holds the state and switches between overview and tour pages |
 | `scripts/import-tour.ts` | Adds a GPX file without personal data |
+| `scripts/previews.ts` | Makes the small maps in `data/previews/` with Chrome |
 | `src/routes.ts` | Loads the tours in `data/` |
 | `src/gpx.ts` | Turns GPX into a route with stats |
 | `src/geo.ts` | Distances |
 | `src/colors.ts` | Gives tours that run close together different colours |
 | `src/places.ts` | Places, and which of them a tour passes |
+| `src/variants.ts` | Puts variants of a tour together |
+| `src/preview.ts` | Which section of the map a preview shows |
 | `src/slope.ts` | Splits a route by steepness |
 | `src/filters.ts`, `src/range.ts` | Filter logic and the double-ended slider |
 | `src/overview.ts`, `src/detail.ts` | Contents of the side panel |

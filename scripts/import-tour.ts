@@ -7,7 +7,7 @@
  * time is calculated from the timestamps first and saved in data/touren.json.
  * A file with several tracks, as exported from Garmin Explore, becomes one tour each.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
@@ -128,6 +128,8 @@ function main(args: string[]) {
       const target = new URL(`${id}.gpx`, data);
       const verb = existsSync(target) ? 'Updated' : 'Added';
       writeFileSync(target, cleanGpx(segments));
+      // It shows the old track, so npm run previews has to make a new one
+      rmSync(new URL(`previews/${id}.webp`, data), { force: true });
       console.log(`${verb} data/${id}.gpx from "${name}". Set its title and description in data/touren.json.`);
     });
     writeFileSync(listFile, `${JSON.stringify(tours, null, 2)}\n`);

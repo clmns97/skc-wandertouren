@@ -16,24 +16,32 @@
   {
     "id": "schnepfenried-1",
     "titel": "Mittlach über Schweisel und Herrenberg",
+    "gruppe": "Mittlach und Schweisel",
+    "variante": "über Herrenberg",
     "beschreibung": "Von Mittlach hinauf zum Schweisel auf 1.271 m und über den Herrenberg zurück.",
     "schwierigkeit": ""
   },
   {
     "id": "schnepfenried-2",
     "titel": "Mittlach über Kolbenfecht und Schweisel",
+    "gruppe": "Mittlach und Schweisel",
+    "variante": "über Kolbenfecht",
     "beschreibung": "Über Kolbenfecht Rain und Herrenberg zum Schweisel und zurück nach Mittlach.",
     "schwierigkeit": ""
   },
   {
     "id": "schnepfenried-3",
     "titel": "Salzbach über Widenbach",
+    "gruppe": "Salzbach und Hahnenbrunnen",
+    "variante": "über Widenbach",
     "beschreibung": "Über Nonselkopf und Lauchenkopf zu den Fermes-Auberges Salzbach und Uff Rain, zurück über Deybach.",
     "schwierigkeit": ""
   },
   {
     "id": "schnepfenried-4",
     "titel": "Wormsa Classic",
+    "gruppe": "Wormsa",
+    "variante": "Classic",
     "beschreibung": "Durch das Wormsatal am Wasserfall vorbei zum Lac de Fischboedle und zum Lac de Schiessrothried.",
     "schwierigkeit": ""
   },
@@ -46,6 +54,8 @@
   {
     "id": "schnepfenried-6",
     "titel": "Hahnenbrunnen über Eibelwasen",
+    "gruppe": "Salzbach und Hahnenbrunnen",
+    "variante": "über Eibelwasen",
     "beschreibung": "Über den Col du Platzerwasel zum Col d'Hahnenbrunnen, zurück an den Fermes-Auberges Salzbach und Uff Rain vorbei.",
     "schwierigkeit": ""
   },
@@ -58,6 +68,8 @@
   {
     "id": "schnepfenried-8",
     "titel": "Jungfrauenkopf",
+    "gruppe": "Jungfrauenkopf",
+    "variante": "Direkt",
     "beschreibung": "Über Nonselkopf und Lauchenkopf zum Jungfrauenkopf auf 1.268 m, zurück an der Ferme-Auberge Uff Rain vorbei.",
     "schwierigkeit": ""
   },
@@ -88,12 +100,16 @@
   {
     "id": "schnepfenried-13",
     "titel": "Jungfrauenkopf über Steinlebach",
+    "gruppe": "Jungfrauenkopf",
+    "variante": "über Steinlebach",
     "beschreibung": "Über Schnepfenriedkopf und Lauchenkopf zur Auberge du Steinlebach und nach Le Markstein, zurück über den Jungfrauenkopf.",
     "schwierigkeit": ""
   },
   {
     "id": "schnepfenried-14",
     "titel": "Wormsa über Schiessroth",
+    "gruppe": "Wormsa",
+    "variante": "über Schiessroth",
     "beschreibung": "Durch das Wormsatal zu den beiden Seen und weiter hinauf zur Ferme-Auberge du Schiessroth.",
     "schwierigkeit": ""
   },

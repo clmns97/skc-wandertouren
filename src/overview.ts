@@ -1,37 +1,33 @@
 import { el, icon } from './dom';
 import { ELEVATION_STEP, filterRoutes, LENGTH_STEP, openFilters } from './filters';
-import { formatDuration, formatNumber } from './format';
+import { formatDecimal, formatDuration, formatNumber } from './format';
 import { CATEGORIES, type Category, type Route } from './gpx';
+import { PREVIEW_SIZE, previewView } from './preview';
 import { rangeFilter } from './range';
 
-const THUMBNAIL_SIZE = 72;
+const previews = import.meta.glob<string>('../data/previews/*.webp', { eager: true, query: '?url', import: 'default' });
 
-/** The shape of the route as a small drawing. */
-function thumbnail(route: Route): SVGSVGElement {
-  const points = route.lines.flat();
-  // Degrees of longitude get shorter towards the poles
-  const stretch = Math.cos((route.start[1] * Math.PI) / 180);
-  const xs = points.map((p) => p[0]! * stretch);
-  const ys = points.map((p) => -p[1]!);
-  const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const padding = 10;
-  const scale = (THUMBNAIL_SIZE - 2 * padding) / (Math.max(right - left, bottom - top) || 1);
-  const project = (p: number[]) => {
-    const x = THUMBNAIL_SIZE / 2 + (p[0]! * stretch - (left + right) / 2) * scale;
-    const y = THUMBNAIL_SIZE / 2 + (-p[1]! - (top + bottom) / 2) * scale;
-    return `${x.toFixed(1)} ${y.toFixed(1)}`;
-  };
-
+/** The route on a small map. Without an image of the map, only the route is shown. */
+function thumbnail(route: Route): HTMLElement {
+  const { toPixel } = previewView(route.lines);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', `0 0 ${THUMBNAIL_SIZE} ${THUMBNAIL_SIZE}`);
-  svg.setAttribute('class', 'thumbnail');
-  svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', route.lines.map((line) => `M${line.map(project).join('L')}`).join(''));
-  path.style.stroke = route.color;
-  svg.append(path);
-  return svg;
+  svg.setAttribute('viewBox', `0 0 ${PREVIEW_SIZE} ${PREVIEW_SIZE}`);
+  const d = route.lines.map((line) => `M${line.map((p) => toPixel(p).map((n) => n.toFixed(1)).join(' ')).join('L')}`).join('');
+  for (const [className, color] of [['casing', '#fff'], ['', route.color]] as const) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('class', className);
+    path.setAttribute('d', d);
+    path.style.stroke = color;
+    svg.append(path);
+  }
+  const src = previews[`../data/previews/${route.id}.webp`];
+  const element = el('div', { className: 'thumbnail' }, src && el('img', { src, alt: '', loading: 'lazy' }));
+  element.setAttribute('aria-hidden', 'true');
+  element.append(svg);
+  return element;
 }
+
+export const tourHref = ({ id }: Route) => `#/tour/${encodeURIComponent(id)}`;
 
 export const subtitle = (route: Route) =>
   `${CATEGORIES[route.category]} · ${route.isLoop ? 'Rundtour' : 'Streckentour'}`;
@@ -50,32 +46,43 @@ export function stat(name: Parameters<typeof icon>[0], label: string, value: str
   );
 }
 
-export const walkingStat = ({ walkingMinutes, timeEstimated }: Route) =>
-  stat('time', timeEstimated ? 'Gehzeit (geschätzt)' : 'Gehzeit', `${timeEstimated ? 'ca. ' : ''}${formatDuration(walkingMinutes)}`);
+export const walkingStat = (...routes: Route[]) => {
+  const estimated = routes.some((route) => route.timeEstimated);
+  const time = span(routes.map((route) => route.walkingMinutes), formatDuration);
+  return stat('time', estimated ? 'Gehzeit (geschätzt)' : 'Gehzeit', `${estimated ? 'ca. ' : ''}${time}`);
+};
 
-function card(route: Route, onHover: (route: Route | null) => void): HTMLElement {
+/** From the smallest to the largest value, such as "10,6–15,2 km". */
+function span(values: number[], format: (value: number) => string): string {
+  const [min, max] = [format(Math.min(...values)), format(Math.max(...values))];
+  return min === max ? min : `${min.replace(/ \S+$/, '')}–${max}`;
+}
+
+/** The card of a tour, or of all variants of one. It leads to the first that matches the filters. */
+function card(variants: Route[], target: Route, onHover: (routes: Route[]) => void): HTMLElement {
+  const several = variants.length > 1;
+  const teaser = several ? variants.map((route) => route.variant ?? route.name).join(' oder ') : target.description;
   const link = el(
     'a',
-    { className: 'tour-card', href: `#/tour/${encodeURIComponent(route.id)}` },
-    thumbnail(route),
+    { className: 'tour-card', href: tourHref(target) },
+    thumbnail(target),
     el(
       'div',
       {},
-      el('h3', {}, route.name, difficultyBadge(route)),
-      el('p', { className: 'muted' }, subtitle(route)),
-      route.description && el('p', { className: 'teaser' }, route.description),
+      el('h3', {}, (several && target.group) || target.name, !several && difficultyBadge(target)),
+      el('p', { className: 'muted' }, subtitle(target), several && ` · ${variants.length}\u00a0Varianten`),
+      teaser && el('p', { className: 'teaser' }, teaser),
       el(
         'p',
         { className: 'stats' },
-        walkingStat(route),
-        stat('distance', 'Länge', `${formatNumber(route.length)} km`),
-        stat('up', 'Anstieg', `${formatNumber(route.elevationGain)} m`),
+        walkingStat(...variants),
+        stat('distance', 'Länge', span(variants.map((route) => route.length), (km) => `${formatDecimal(km)} km`)),
+        stat('up', 'Anstieg', span(variants.map((route) => route.elevationGain), (m) => `${formatNumber(m)} m`)),
       ),
     ),
   );
-  link.dataset.id = route.id;
-  for (const type of ['mouseenter', 'focus']) link.addEventListener(type, () => onHover(route));
-  for (const type of ['mouseleave', 'blur']) link.addEventListener(type, () => onHover(null));
+  for (const type of ['mouseenter', 'focus']) link.addEventListener(type, () => onHover(variants));
+  for (const type of ['mouseleave', 'blur']) link.addEventListener(type, () => onHover([]));
   return link;
 }
 
@@ -88,11 +95,14 @@ export interface Overview {
 }
 
 export function createOverview(
-  routes: Route[],
+  /** Each tour with its variants */
+  tours: Route[][],
   onFilter: (visible: Route[]) => void,
-  onHover: (route: Route | null) => void,
+  onHover: (routes: Route[]) => void,
 ): Overview {
+  const routes = tours.flat();
   let filters = openFilters(routes);
+  let cards: { element: HTMLElement; variants: Route[] }[] = [];
   const count = el('p', { className: 'muted' });
   count.setAttribute('aria-live', 'polite');
   const list = el('div', { className: 'tour-list' });
@@ -101,10 +111,15 @@ export function createOverview(
 
   const update = () => {
     const visible = filterRoutes(routes, filters);
-    count.textContent = `${visible.length < routes.length ? `${visible.length} von ` : ''}${routes.length} Touren`;
+    // A tour stays in the list as long as one of its variants matches
+    cards = tours.flatMap((variants) => {
+      const target = variants.find((route) => visible.includes(route));
+      return target ? [{ element: card(variants, target, onHover), variants }] : [];
+    });
+    count.textContent = `${cards.length < tours.length ? `${cards.length} von ` : ''}${tours.length} Touren`;
     reset.hidden = JSON.stringify(filters) === JSON.stringify(openFilters(routes));
     const emptyMessage = routes.length === 0 ? 'Keine Touren vorhanden' : 'Keine Tour passt zu den Filtern';
-    list.replaceChildren(...visible.map((route) => card(route, onHover)));
+    list.replaceChildren(...cards.map(({ element }) => element));
     if (visible.length === 0) list.append(el('p', { className: 'empty' }, emptyMessage));
     return visible;
   };
@@ -135,14 +150,14 @@ export function createOverview(
   renderControls();
 
   // Links rather than buttons, so that a category can be shared and linked to
-  const tab = (key: Category | null, label: string, matching: Route[]) => {
+  const tab = (key: Category | null, label: string, matching: Route[][]) => {
     const link = el('a', { href: `#/${key ?? ''}` }, `${label} `, el('span', {}, String(matching.length)));
     link.dataset.category = key ?? '';
     return link;
   };
-  const tabs = el('nav', { className: 'categories', ariaLabel: 'Kategorien' }, tab(null, 'Alle', routes));
+  const tabs = el('nav', { className: 'categories', ariaLabel: 'Kategorien' }, tab(null, 'Alle', tours));
   for (const [key, label] of Object.entries(CATEGORIES)) {
-    const matching = routes.filter((route) => route.category === key);
+    const matching = tours.filter((variants) => variants[0]!.category === key);
     if (matching.length > 0) tabs.append(tab(key as Category, label, matching));
   }
 
@@ -164,8 +179,8 @@ export function createOverview(
       return update();
     },
     highlight(id) {
-      for (const item of list.querySelectorAll<HTMLElement>('.tour-card')) {
-        item.classList.toggle('active', item.dataset.id === id);
+      for (const { element, variants } of cards) {
+        element.classList.toggle('active', variants.some((route) => route.id === id));
       }
     },
   };

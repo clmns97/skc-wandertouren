@@ -326,6 +326,10 @@ legend {
   outline-offset: 2px;
 }
 
+.teaser::first-letter {
+  text-transform: uppercase;
+}
+
 .teaser {
   margin-top: 0.25rem;
   font-size: 0.9rem;
@@ -339,8 +343,8 @@ legend {
 
 .tour-card {
   display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  gap: 1rem;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 0.85rem;
   align-items: start;
   padding: 0.75rem;
   border: 1px solid var(--border);
@@ -359,16 +363,29 @@ legend {
 }
 
 .thumbnail {
-  width: 88px;
-  height: 88px;
+  position: relative;
+  width: 120px;
+  height: 120px;
+  overflow: hidden;
   border-radius: 10px;
   background: var(--tint);
+}
+
+.thumbnail > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .thumbnail path {
   fill: none;
   stroke-width: 2.5;
   stroke-linejoin: round;
+}
+
+.thumbnail .casing {
+  stroke-width: 5;
 }
 
 .stats {
@@ -829,4 +846,36 @@ dd {
   h1 {
     font-size: 1.7rem;
   }
+}
+
+.variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.5rem;
+  margin: 0.85rem 0;
+}
+
+.variants a {
+  display: grid;
+  align-content: start;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.variants a:hover,
+.variants a[aria-current] {
+  border-color: var(--brand);
+}
+
+.variants a[aria-current] {
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+
+.variants span {
+  font-size: 0.85rem;
+  color: var(--text-muted);
 }

@@ -10,6 +10,7 @@
     "check": "tsc",
     "test": "vitest run",
     "import": "node scripts/import-tour.ts",
+    "previews": "node scripts/previews.ts",
     "deploy": "sh scripts/deploy.sh"
   },
   "devDependencies": {
