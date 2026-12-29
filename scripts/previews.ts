@@ -1,8 +1,8 @@
 /**
  * Makes the small map images of the overview:
  *
- *   npm run previews            only for tours without one
- *   npm run previews -- --all   for all tours, e.g. after changing the map style
+ *   npm run enrich                   only for tours without one
+ *   node scripts/previews.ts --all   for all tours, e.g. after changing the map style
  *
  * Needs Google Chrome. Set CHROME if it is installed somewhere unusual.
  */

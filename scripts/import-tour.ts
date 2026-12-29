@@ -110,6 +110,8 @@ function main(args: string[]) {
   const data = new URL('../data/', import.meta.url);
   const listFile = new URL('touren.json', data);
   const tours: RouteInfo[] = JSON.parse(readFileSync(listFile, 'utf8'));
+  const wayTypesFile = new URL('wegtypen.json', data);
+  const wayTypes: Record<string, unknown> = JSON.parse(readFileSync(wayTypesFile, 'utf8'));
 
   for (const file of files) {
     const tracks = readTracks(readFileSync(file, 'utf8'));
@@ -128,11 +130,13 @@ function main(args: string[]) {
       const target = new URL(`${id}.gpx`, data);
       const verb = existsSync(target) ? 'Updated' : 'Added';
       writeFileSync(target, cleanGpx(segments));
-      // It shows the old track, so npm run previews has to make a new one
+      // These belong to the old track, so npm run enrich has to make them again
       rmSync(new URL(`previews/${id}.webp`, data), { force: true });
+      delete wayTypes[id];
       console.log(`${verb} data/${id}.gpx from "${name}". Set its title and description in data/touren.json.`);
     });
     writeFileSync(listFile, `${JSON.stringify(tours, null, 2)}\n`);
+    writeFileSync(wayTypesFile, `${JSON.stringify(wayTypes, null, 2)}\n`);
   }
 }
 

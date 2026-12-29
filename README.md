@@ -36,10 +36,11 @@ npm run build    # type check and production build in dist/
    `schwer`) in `data/touren.json`. The list there also sets the order of the
    tours on the site.
 
-3. Make its small map for the overview, which needs Google Chrome:
+3. Look up its types of ways in OpenStreetMap and make its small map for the
+   overview, which needs Google Chrome:
 
    ```sh
-   npm run previews
+   npm run enrich
    ```
 
 Importing a file again updates the track and keeps the texts. The build fails if a
@@ -85,12 +86,14 @@ Pages serves. Pushing to `main` alone does not change the site.
 |---|---|
 | `src/main.ts` | Holds the state and switches between overview and tour pages |
 | `scripts/import-tour.ts` | Adds a GPX file without personal data |
+| `scripts/way-types.ts` | Matches the tours to the ways in OpenStreetMap (ODbL) for `data/wegtypen.json` |
 | `scripts/previews.ts` | Makes the small maps in `data/previews/` with Chrome |
 | `src/routes.ts` | Loads the tours in `data/` |
 | `src/gpx.ts` | Turns GPX into a route with stats |
 | `src/geo.ts` | Distances |
 | `src/colors.ts` | Gives tours that run close together different colours |
 | `src/places.ts` | Places, and which of them a tour passes |
+| `src/ways.ts` | Bar with the types of ways |
 | `src/variants.ts` | Puts variants of a tour together |
 | `src/preview.ts` | Which section of the map a preview shows |
 | `src/slope.ts` | Splits a route by steepness |

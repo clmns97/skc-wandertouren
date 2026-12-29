@@ -1,0 +1,125 @@
+{
+  "wanderung-um-schnepfenried": {
+    "pfad": 4.77,
+    "forstweg": 10.27,
+    "strasse": 0.68
+  },
+  "petit-ballon": {
+    "pfad": 3.83,
+    "forstweg": 3.96,
+    "strasse": 0.13
+  },
+  "schnepfenried-1": {
+    "pfad": 6.07,
+    "forstweg": 9.99
+  },
+  "schnepfenried-2": {
+    "pfad": 6.56,
+    "forstweg": 8.23,
+    "strasse": 0.03
+  },
+  "schnepfenried-3": {
+    "pfad": 3.45,
+    "forstweg": 8.25,
+    "strasse": 0.92
+  },
+  "schnepfenried-4": {
+    "pfad": 4.21,
+    "forstweg": 5.96,
+    "strasse": 0.38
+  },
+  "schnepfenried-5": {
+    "pfad": 7.26,
+    "forstweg": 6.92,
+    "strasse": 0.52
+  },
+  "schnepfenried-6": {
+    "pfad": 3.48,
+    "forstweg": 9.55,
+    "strasse": 0.79
+  },
+  "schnepfenried-7": {
+    "pfad": 9.71,
+    "forstweg": 2.71,
+    "strasse": 0.59
+  },
+  "schnepfenried-8": {
+    "pfad": 10.51,
+    "forstweg": 7.1,
+    "strasse": 1.03
+  },
+  "schnepfenried-9": {
+    "pfad": 8.9,
+    "forstweg": 7.44,
+    "strasse": 1.32
+  },
+  "schnepfenried-10": {
+    "pfad": 8.17,
+    "forstweg": 1.92,
+    "strasse": 1.01
+  },
+  "schnepfenried-11": {
+    "pfad": 20.75,
+    "forstweg": 5.27,
+    "strasse": 1.32,
+    "unbekannt": 0.09
+  },
+  "schnepfenried-12": {
+    "pfad": 10.61,
+    "forstweg": 8.75,
+    "strasse": 1.7
+  },
+  "schnepfenried-13": {
+    "pfad": 8.28,
+    "forstweg": 9.9,
+    "strasse": 0.94
+  },
+  "schnepfenried-14": {
+    "pfad": 7.95,
+    "forstweg": 6.97,
+    "strasse": 0.27,
+    "unbekannt": 0.05
+  },
+  "schnepfenried-15": {
+    "pfad": 7.46,
+    "forstweg": 3.33,
+    "strasse": 0.63
+  },
+  "schnepfenried-16": {
+    "pfad": 4.95,
+    "forstweg": 9.62,
+    "strasse": 2.26
+  },
+  "schnepfenried-17": {
+    "pfad": 11.6,
+    "forstweg": 9.96,
+    "strasse": 0.99
+  },
+  "schnepfenried-18": {
+    "pfad": 11.24,
+    "forstweg": 1.99,
+    "strasse": 1.16
+  },
+  "schnepfenried-19": {
+    "pfad": 6.73,
+    "forstweg": 1.82,
+    "strasse": 1.7
+  },
+  "schnepfenried-20": {
+    "pfad": 6.37,
+    "forstweg": 8.87,
+    "strasse": 0.54
+  },
+  "huette-petit-ballon": {
+    "pfad": 8.43,
+    "forstweg": 5.29,
+    "strasse": 0.41,
+    "unbekannt": 0.48
+  },
+  "hohneck-huette": {
+    "pfad": 15.87,
+    "forstweg": 5.03,
+    "strasse": 0.82,
+    "unbekannt": 0.3
+  }
+}

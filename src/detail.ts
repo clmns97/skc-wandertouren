@@ -3,6 +3,7 @@ import { formatDecimal, formatDuration, formatNumber } from './format';
 import type { Route } from './gpx';
 import { HUT, parkingNear, PLACE_TYPES, type Place, type PlaceType, type Stop } from './places';
 import { difficultyBadge, stat, subtitle, tourHref, walkingStat } from './overview';
+import { wayTypeSection } from './ways';
 
 function shareButton(): HTMLElement {
   const label = el('span', {}, 'Link kopieren');
@@ -126,6 +127,7 @@ export function renderDetail(route: Route, variants: Route[], backHref: string):
     route.description && el('p', { className: 'description' }, route.description),
     el('h2', {}, 'Tourenverlauf'),
     course(route),
+    wayTypeSection(route.id),
     facts.length > 0 && el('h2', {}, 'Tourdetails'),
     el('dl', {}, ...facts.map(([term, value]) => el('div', {}, el('dt', {}, term), el('dd', {}, value)))),
   );
